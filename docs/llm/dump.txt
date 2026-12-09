@@ -1,8 +1,8 @@
 ===============================================================================
 PROJECT EXPORT
-Generated (UTC): 2026-12-08 13:47:28
+Generated (UTC): 2026-12-09 00:47:10
 Project Path:    /home/kushal/src/dotnet/myblazorplayground
-Git Commit:      4c61260956d1988f82c32626694f10dce5f71809
+Git Commit:      994b88a4bc5922f92b540a682b3766bd34399a2a
 Git Branch:      main
 Git Dirty:       no
 .NET SDK:        11.0.100
@@ -42371,8 +42371,8 @@ describe('listing view helpers', () => {
 FILE:     tests/js/package.json
 SIZE:     0.24 KB (246 bytes)
 LINES:    13
-SHA256:   c4af20ffc5b4e3d9cc4f34f58be99b17e18f0244c577ed87bf39092c8e80e9b5
-MODIFIED: 2026-11-19 10:38:31 (UTC)
+SHA256:   3818e3a72fa7960678fec2bcf0d6e0831854d6dd5808969fa02a101719f1cd99
+MODIFIED: 2026-12-08 13:57:01 (UTC)
 ================================================================================
 
 {
@@ -42383,9 +42383,9 @@ MODIFIED: 2026-11-19 10:38:31 (UTC)
     "test": "vitest run --coverage"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "5.1.0",
-    "vite": "8.3.8",
-    "vitest": "5.1.0"
+    "@vitest/coverage-v8": "5.1.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }
 
@@ -42560,9 +42560,9 @@ describe('enhance', () => {
 
 
 ===============================================================================
-EXPORT COMPLETED (UTC): 2026-12-08 13:47:32
+EXPORT COMPLETED (UTC): 2026-12-09 00:47:14
 Total Files Exported:   397
 Total Source Size:      1.29 MB (1354760 bytes)
 Output File:            /home/kushal/src/dotnet/myblazorplayground/docs/llm/dump.txt
 ===============================================================================
-DUMP SHA256 (of all lines above this one): 01b6fa1c7baa05d67063ab754fa781bacfd8c292ef8d3b59fc43ef2f35a9b886
+DUMP SHA256 (of all lines above this one): b7924426df6c2b0a503082bdc977112cc8ea96958c9b7c0896079686db9eb1ce
