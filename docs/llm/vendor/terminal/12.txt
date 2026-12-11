@@ -1,0 +1,2 @@
+cd ~/src/dotnet/myblazorplayground/; date; dotnet --info; cat scripts/export.sh; time bash scripts/export.sh; cat scripts/test.sh; time bash scripts/test.sh; time dotnet list package; time dotnet list package --outdated; date;
+
