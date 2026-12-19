@@ -2,3 +2,213 @@ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git re
 
 cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh up
 
+kushal@fedora:~/src/dotnet/myblazorplayground$ ssh virginia
+Linux virginia 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Fri Dec 18 09:05:03 2026 from 192.168.0.215
+kushal@virginia:~$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.068s
+user	0m0.007s
+sys	0m0.015s
+remote: Enumerating objects: 40, done.
+remote: Counting objects: 100% (40/40), done.
+remote: Compressing objects: 100% (21/21), done.
+remote: Total 29 (delta 15), reused 21 (delta 8), pack-reused 0 (from 0)
+Unpacking objects: 100% (29/29), 18.64 KiB | 227.00 KiB/s, done.
+From https://github.com/kusl/myblazorplayground
+   8f10a68..cbf07c5  main                                            -> origin/main
+ * [new branch]      dependabot/npm_and_yarn/tests/js/npm-cfc9f19589 -> origin/dependabot/npm_and_yarn/tests/js/npm-cfc9f19589
+
+real	0m0.716s
+user	0m0.189s
+sys	0m0.071s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (local out of date)
+
+real	0m0.286s
+user	0m0.107s
+sys	0m0.030s
+On branch main
+Your branch is behind 'origin/main' by 4 commits, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+nothing to commit, working tree clean
+Updating 8f10a68..cbf07c5
+Fast-forward
+ docs/llm/dump.txt                       |  14 +--
+ docs/llm/vendor/terminal/13.txt         | 911 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/virginia-terminal/7.txt | 256 ++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/virginia-terminal/8.txt |   2 +
+ tests/js/package-lock.json              | 162 ++++++++++++++---------------
+ tests/js/package.json                   |   2 +-
+ 6 files changed, 1258 insertions(+), 89 deletions(-)
+ create mode 100644 docs/llm/vendor/terminal/13.txt
+ create mode 100644 docs/llm/vendor/virginia-terminal/7.txt
+ create mode 100644 docs/llm/vendor/virginia-terminal/8.txt
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+CONTAINER ID  IMAGE                                    COMMAND     CREATED     STATUS                        PORTS                     NAMES
+f34914f970c3  docker.io/library/postgres:18-alpine     postgres    7 days ago  Exited (0) About an hour ago  127.0.0.1:5433->5432/tcp  myblazorplayground_postgres_1
+346b46374ac9  localhost/myblazorplayground-web:latest              7 days ago  Exited (0) About an hour ago  127.0.0.1:8090->8080/tcp  myblazorplayground_web_1
+CONTAINER ID  IMAGE       COMMAND     CREATED     STATUS      PORTS       NAMES
+[instance] warning: site: not answering at http://127.0.0.1:8090
+[instance] tunnel: https://exam-prepaid-fleet-gossip.trycloudflare.com
+
+real	0m4.425s
+user	0m0.677s
+sys	0m0.430s
+kushal@virginia:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh up
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.038s
+user	0m0.030s
+sys	0m0.008s
+
+real	0m0.316s
+user	0m0.120s
+sys	0m0.032s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (up to date)
+
+real	0m0.235s
+user	0m0.093s
+sys	0m0.031s
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+[instance] building the web image
+[1/2] STEP 1/10: FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+[1/2] STEP 2/10: WORKDIR /source
+--> Using cache 932277c5ef40b149a5a6956439b532366e7f2df8a71bf9e631b21dad0f6bb0e0
+--> 932277c5ef40
+[1/2] STEP 3/10: ARG SOURCE_REVISION=
+--> Using cache 672d125cf0eccad8f366cf54eac274999719cb960efd8dd495e1585037ca27ca
+--> 672d125cf0ec
+[1/2] STEP 4/10: COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
+--> Using cache d99bd4b56490accf19f3efc6fc228d4d9f43b1a52f7ce8c9994a713115d491e9
+--> d99bd4b56490
+[1/2] STEP 5/10: COPY src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj src/MyBlazorPlayground.Domain/
+--> Using cache 2b377cb4e3227fa23401121614338b67bea21747d337d99265d90f099c4292b8
+--> 2b377cb4e322
+[1/2] STEP 6/10: COPY src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj src/MyBlazorPlayground.Data/
+--> Using cache 1efb89deba7030026e1b0a7883a2976acf42d3b727ced61307696457e45c3562
+--> 1efb89deba70
+[1/2] STEP 7/10: COPY src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj src/MyBlazorPlayground.Web/
+--> Using cache 9ba8aca575b7b2ba339b6ec51015b1196e7bf8074eff18cd5017cd629debe6de
+--> 9ba8aca575b7
+[1/2] STEP 8/10: RUN dotnet restore src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj
+  Determining projects to restore...
+  Restored /source/src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj (in 575 ms).
+  Restored /source/src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj (in 4.12 sec).
+  Restored /source/src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj (in 4.12 sec).
+--> e1b7916bd394
+[1/2] STEP 9/10: COPY src/ src/
+--> 165bb2a5d544
+[1/2] STEP 10/10: RUN dotnet publish src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj         --configuration Release         --no-restore         --output /app         -p:UseAppHost=false         -p:SourceRevisionId="${SOURCE_REVISION}"     && find /app/wwwroot/_framework -name 'blazor.web*.js' | grep -q .     || { echo 'blazor.web.js is missing from the published site' >&2; exit 1; }
+  MyBlazorPlayground.Domain -> /source/src/MyBlazorPlayground.Domain/bin/Release/net11.0/MyBlazorPlayground.Domain.dll
+  MyBlazorPlayground.Data -> /source/src/MyBlazorPlayground.Data/bin/Release/net11.0/MyBlazorPlayground.Data.dll
+  MyBlazorPlayground.Web -> /source/src/MyBlazorPlayground.Web/bin/Release/net11.0/MyBlazorPlayground.Web.dll
+  MyBlazorPlayground.Web -> /app/
+--> c389e5d26033
+[2/2] STEP 1/9: FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+[2/2] STEP 2/9: WORKDIR /app
+--> Using cache b4b712609c916fc51320c3627601ec890ccc07e3aa9b6bb407bc4d756a3a471d
+--> b4b712609c91
+[2/2] STEP 3/9: RUN apt-get update     && apt-get install -y --no-install-recommends tzdata curl     && rm -rf /var/lib/apt/lists/*
+--> Using cache 652fc63f99222ad3f2d5066b21c81e4668758ed0bec1168b83dc08151cef9351
+--> 652fc63f9922
+[2/2] STEP 4/9: COPY --from=build /app .
+--> 4738cd3aead0
+[2/2] STEP 5/9: ENV ASPNETCORE_URLS=http://+:8080     ASPNETCORE_ENVIRONMENT=Production     DOTNET_EnableDiagnostics=0
+--> 7f603080d09c
+[2/2] STEP 6/9: EXPOSE 8080
+--> e74942947fc4
+[2/2] STEP 7/9: USER $APP_UID
+--> d3867cf2a01f
+[2/2] STEP 8/9: HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=8 CMD curl -fsS http://127.0.0.1:8080/health/ready || exit 1
+WARN[0093] HEALTHCHECK is not supported for OCI image format and will be ignored. Must use `docker` format 
+--> 856782548ce3
+[2/2] STEP 9/9: ENTRYPOINT ["dotnet", "MyBlazorPlayground.Web.dll"]
+[2/2] COMMIT localhost/myblazorplayground-web:latest
+WARN[0093] HEALTHCHECK is not supported for OCI image format and will be ignored. Must use `docker` format 
+--> 539da1156f43
+Successfully tagged localhost/myblazorplayground-web:latest
+539da1156f438d4ba3370c6b8f15aeda65575c551d875afdb1297d51a823b717
+[instance] starting postgres and web
+myblazorplayground_postgres_1
+myblazorplayground_web_1
+myblazorplayground_web_1
+myblazorplayground_postgres_1
+87667652efe390b2db87a3732d4c5e643a2be820ffa4662bba94d28b794775e8
+myblazorplayground_default
+b5537c2788355d4dc1490d012d1bbd4382a29b8e77442974f269ee76adccd7dd
+d3a2f88de914d21242536b24ee4de3c9c68a255fddc179d24f27020675c7a3ea
+myblazorplayground_postgres_1
+6fabb3cdfe86e9d60fe36b466c7348e3f12630a007696938f853d0d852616988
+myblazorplayground_web_1
+[instance] waiting for http://127.0.0.1:8090/health/ready
+[instance] opening a quick tunnel to http://127.0.0.1:8090
+
+  my blazor playground is up.
+
+  Public URL:  https://volunteers-assumptions-looks-corner.trycloudflare.com
+  Local URL:   http://127.0.0.1:8090
+
+
+  The quick tunnel URL changes when the tunnel restarts. 'scripts/instance.sh url' prints the current one.
+
+https://volunteers-assumptions-looks-corner.trycloudflare.com
+
+real	1m50.930s
+user	0m23.527s
+sys	0m7.776s
+kushal@virginia:~/src/dotnet/myblazorplayground$ exit
+logout
+Connection to virginia closed.
+kushal@fedora:~/src/dotnet/myblazorplayground$ 
