@@ -11,13 +11,16 @@ A project tracker for small self-organizing teams, a shared house hunting notebo
 ## Run it on a server (no .NET SDK needed)
 
 ```
-scripts/instance.sh up          # build, start, open a quick tunnel, print the URL and the setup code
+scripts/instance.sh up          # pull newer images, build, start, open a quick tunnel, print the URL and the setup code
 scripts/instance.sh setup-code  # the code for /setup, until setup is done
 scripts/instance.sh url         # the current tunnel URL
+scripts/instance.sh schedule    # run 'up' after every boot and at 04:30 daily; 'unschedule' removes it
 scripts/instance.sh status | logs [web|postgres|tunnel] [-f] | backup | restore <file> | down | reset --yes
 ```
 
 Needs podman with podman-compose (or docker with compose). It uses `127.0.0.1:8090` and `127.0.0.1:5433`, compose project `myblazorplayground` and container `myblazorplayground-tunnel`, so it runs next to MyRestaurant. The first run writes `.env` with a random database password; keep it.
+
+`up` checks the registries for newer `sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine` and `cloudflared:latest` images. Unchanged images cost a manifest request each and keep the build cache; changed ones are pulled, and only the containers on them are recreated. The tunnel, and so the public URL, restarts only when cloudflared changed, it is not running, or `--new-url` is given. `--no-pull` skips the check; a registry that cannot be reached is a warning, not a failure. `schedule` keeps this going without you: a systemd user timer that brings the site back after a reboot and picks up image updates nightly. It deploys the checkout as it is and never runs `git pull`. It needs lingering (`sudo loginctl enable-linger $USER`) to run while you are logged out.
 
 ## Develop
 

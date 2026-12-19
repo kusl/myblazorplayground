@@ -2,13 +2,13 @@
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /source
-ARG SOURCE_REVISION=
 COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
 COPY src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj src/MyBlazorPlayground.Domain/
 COPY src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj src/MyBlazorPlayground.Data/
 COPY src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj src/MyBlazorPlayground.Web/
 RUN dotnet restore src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj
 COPY src/ src/
+ARG SOURCE_REVISION=
 RUN dotnet publish src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj \
         --configuration Release \
         --no-restore \
