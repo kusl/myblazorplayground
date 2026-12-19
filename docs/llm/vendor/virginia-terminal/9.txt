@@ -1,0 +1,153 @@
+kushal@fedora:~/src/dotnet/myblazorplayground$ ssh virginia
+Linux virginia 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sat Dec 19 08:41:38 2026 from 100.105.139.82
+kushal@virginia:~$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.011s
+user	0m0.005s
+sys	0m0.006s
+remote: Enumerating objects: 96, done.
+remote: Counting objects: 100% (96/96), done.
+remote: Compressing objects: 100% (46/46), done.
+remote: Total 78 (delta 34), reused 76 (delta 32), pack-reused 0 (from 0)
+Unpacking objects: 100% (78/78), 58.31 KiB | 568.00 KiB/s, done.
+From https://github.com/kusl/myblazorplayground
+   cbf07c5..53af076  main       -> origin/main
+
+real	0m0.531s
+user	0m0.178s
+sys	0m0.129s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (local out of date)
+
+real	0m0.283s
+user	0m0.128s
+sys	0m0.019s
+On branch main
+Your branch is behind 'origin/main' by 9 commits, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+nothing to commit, working tree clean
+Updating cbf07c5..53af076
+Fast-forward
+ Containerfile                                                           |    2 +-
+ README.md                                                               |    5 +-
+ docs/adr/0010-hosting.md                                                |    5 +
+ docs/adr/0013-dependencies.md                                           |    5 +-
+ docs/llm/dump.txt                                                       |  213 ++++++++++++++++++----
+ docs/llm/vendor/claude/archives/myblazorplayground-image-updates.tar.gz |  Bin 0 -> 8509 bytes
+ docs/llm/vendor/claude/prompts/5.md                                     | 1300 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/terminal/14.txt                                         |  909 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/virginia-terminal/8.txt                                 |  212 ++++++++++++++++++++++
+ scripts/instance.sh                                                     |  150 ++++++++++++++--
+ 10 files changed, 2748 insertions(+), 53 deletions(-)
+ create mode 100644 docs/llm/vendor/claude/archives/myblazorplayground-image-updates.tar.gz
+ create mode 100644 docs/llm/vendor/claude/prompts/5.md
+ create mode 100644 docs/llm/vendor/terminal/14.txt
+ mode change 100755 => 100644 scripts/instance.sh
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+CONTAINER ID  IMAGE                                    COMMAND     CREATED         STATUS                   PORTS                     NAMES
+d3a2f88de914  docker.io/library/postgres:18-alpine     postgres    33 minutes ago  Up 33 minutes (healthy)  127.0.0.1:5433->5432/tcp  myblazorplayground_postgres_1
+6fabb3cdfe86  localhost/myblazorplayground-web:latest              33 minutes ago  Up 33 minutes            127.0.0.1:8090->8080/tcp  myblazorplayground_web_1
+CONTAINER ID  IMAGE                                    COMMAND               CREATED         STATUS         PORTS       NAMES
+507df527b077  docker.io/cloudflare/cloudflared:latest  tunnel --no-autou...  33 minutes ago  Up 33 minutes              myblazorplayground-tunnel
+[instance] site: ready at http://127.0.0.1:8090
+[instance] tunnel: https://volunteers-assumptions-looks-corner.trycloudflare.com
+
+real	0m0.734s
+user	0m0.518s
+sys	0m0.188s
+kushal@virginia:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh schedule
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.040s
+user	0m0.028s
+sys	0m0.012s
+
+real	0m0.301s
+user	0m0.125s
+sys	0m0.032s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (up to date)
+
+real	0m0.275s
+user	0m0.091s
+sys	0m0.032s
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Created symlink '/home/kushal/.config/systemd/user/timers.target.wants/myblazorplayground-instance.timer' → '/home/kushal/.config/systemd/user/myblazorplayground-instance.timer'.
+[instance] scheduled: after boot and at 04:30 daily. Runs: journalctl --user -u myblazorplayground-instance.service
+
+real	0m0.784s
+user	0m0.044s
+sys	0m0.025s
+kushal@virginia:~/src/dotnet/myblazorplayground$ sudo loginctl enable-linger kushal
+[sudo] password for kushal: 
+kushal@virginia:~/src/dotnet/myblazorplayground$ journalctl --user -u myblazorplayground-instance
+Dec 19 09:19:04 virginia systemd[933]: Starting myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up...
+Dec 19 09:19:04 virginia env[83246]: [instance] checking the registries for newer images
+Dec 19 09:19:25 virginia podman[83260]: 2026-12-19 09:19:25.581712564 -0500 EST m=+21.248040338 image pull 42beb2c873dc457f376d60ba7f08e062f7a4695e88d2eafe3aea4ef19140086d mcr.microsoft.com/dotnet/sdk:11.0
+Dec 19 09:19:26 virginia podman[83782]: 2026-12-19 09:19:26.227775477 -0500 EST m=+0.628330919 image pull c9aa49f214e87dafe72d3d9dcbf22a869e0f5b7d656fa347839ec0abb4f6e079 mcr.microsoft.com/dotnet/aspnet:11.0
+Dec 19 09:19:29 virginia podman[83799]: 2026-12-19 09:19:29.776577232 -0500 EST m=+3.537068256 image pull 96e70050ecedded9e86cbb93b661c97de0244f9f871b2589bb0722cde38fbc7e docker.io/cloudflare/cloudflared:latest
+Dec 19 09:19:30 virginia env[84139]: Trying to pull docker.io/library/postgres:18-alpine...
+Dec 19 09:19:30 virginia env[84139]: Getting image source signatures
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:825740e4b121c2a2cb5cb890d680797458227e100f41e3bd086a25c14f97e6b2
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:574c1d5ba9b802e1b1680f9f3c209a43c8837f6637696d30e2f3bcf075fa2938
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:bc1158b21424c455a8570d0800f6994a6679a70ae0c8a31a7a39ac9711739612
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:ad69d16e960556f9eda186ab9ce9b23de4b7443eea914c7db81656b438a4e3f3
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:1de743a9c557f1a804bce537102a34fb96c41bb41c4c20a8ea8f85f58c56025d
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:a7a378b9e450af8cb0f36782f0e5a428bc2b0fdfc5bd45c454d866f368aa26b5
+Dec 19 09:19:30 virginia env[84139]: Copying blob sha256:d4ce4616af0fed18c9362f1d3fc1b913e71e3d6f4256631af4a131d64e90010e
+kushal@virginia:~/src/dotnet/myblazorplayground$ exit
+logout
+Connection to virginia closed.
+kushal@fedora:~/src/dotnet/myblazorplayground$ 
