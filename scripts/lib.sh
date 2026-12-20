@@ -71,3 +71,11 @@ http_ok() {
         wget -q -T 5 -O /dev/null "$1" >/dev/null 2>&1
     fi
 }
+
+http_status() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1" 2>/dev/null || true
+    else
+        printf '000\n'
+    fi
+}

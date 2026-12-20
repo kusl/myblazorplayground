@@ -20,7 +20,11 @@ scripts/instance.sh status | logs [web|postgres|tunnel] [-f] | backup | restore 
 
 Needs podman with podman-compose (or docker with compose). It uses `127.0.0.1:8090` and `127.0.0.1:5433`, compose project `myblazorplayground` and container `myblazorplayground-tunnel`, so it runs next to MyRestaurant. The first run writes `.env` with a random database password; keep it.
 
-`up` checks the registries for newer `sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine` and `cloudflared:latest` images. Unchanged images cost a manifest request each and keep the build cache; changed ones are pulled, and only the containers on them are recreated. The tunnel, and so the public URL, restarts only when cloudflared changed, it is not running, or `--new-url` is given. `--no-pull` skips the check; a registry that cannot be reached is a warning, not a failure. `schedule` keeps this going without you: a systemd user timer that brings the site back after a reboot and picks up image updates nightly. It deploys the checkout as it is and never runs `git pull`. It needs lingering (`sudo loginctl enable-linger $USER`) to run while you are logged out.
+`up` checks the registries for newer `sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine` and `cloudflared:latest` images. Unchanged images cost a manifest request each and keep the build cache. PostgreSQL and the site are recreated when an image, `compose.yaml` or `.env` changed, or when the site is running but `127.0.0.1:8090` does not answer for a minute; otherwise stopped containers are just started. The tunnel, and so the public URL, restarts only when cloudflared changed, it is not running, Cloudflare answers 530 or 502 for its URL, or `--new-url` is given. `--no-pull` skips the check; a registry that cannot be reached is a warning, not a failure.
+
+`status` checks the site locally and through the tunnel, and exits 1 when either fails; `up --no-build --no-pull` repairs it.
+
+`schedule` keeps this going without you: a systemd user timer that brings the site back after a reboot and picks up image updates nightly. It deploys the checkout as it is and never runs `git pull`. It needs lingering (`sudo loginctl enable-linger $USER`) to run while you are logged out. Its units are user units, so inspect them with `systemctl --user` and `journalctl --user`. After pulling a change to `instance.sh`, `up` and `status` warn when the installed units are out of date; run `schedule` again to replace them.
 
 ## Develop
 
