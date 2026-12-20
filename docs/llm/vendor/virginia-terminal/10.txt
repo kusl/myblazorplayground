@@ -1,0 +1,2 @@
+cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh status; time bash scripts/instance.sh schedule; time bash scripts/instance.sh up --no-build --no-pull; time bash scripts/instance.sh status;
+
