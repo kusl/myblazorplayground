@@ -1,10 +1,10 @@
 ===============================================================================
 PROJECT EXPORT
-Generated (UTC): 2026-12-20 23:22:23
+Generated (UTC): 2026-12-20 23:40:53
 Project Path:    /home/kushal/src/dotnet/myblazorplayground
-Git Commit:      7351bfeb1e90ec1c96124df5dc3ea81b206598a6
+Git Commit:      2dfa70c55a321adc1dd2a7580502f2d41bbd27d2
 Git Branch:      main
-Git Dirty:       yes (uncommitted changes are included below)
+Git Dirty:       no
 .NET SDK:        11.0.100
 Files Exported:  397
 ===============================================================================
@@ -840,10 +840,10 @@ MODIFIED: 2026-11-19 10:12:55 (UTC)
 
 ================================================================================
 FILE:     README.md
-SIZE:     4.87 KB (4988 bytes)
-LINES:    64
-SHA256:   3170ba76926217803e67a2924788f373f2b3e0daf36d26a39fb4a357496dcc45
-MODIFIED: 2026-12-19 14:04:32 (UTC)
+SIZE:     5.41 KB (5535 bytes)
+LINES:    68
+SHA256:   1893c751d7832abc872eb97fd50f7d4937a3559f3883b701dc15257757240f6a
+MODIFIED: 2026-12-20 23:40:13 (UTC)
 ================================================================================
 
 # my blazor playground
@@ -868,7 +868,11 @@ scripts/instance.sh status | logs [web|postgres|tunnel] [-f] | backup | restore 
 
 Needs podman with podman-compose (or docker with compose). It uses `127.0.0.1:8090` and `127.0.0.1:5433`, compose project `myblazorplayground` and container `myblazorplayground-tunnel`, so it runs next to MyRestaurant. The first run writes `.env` with a random database password; keep it.
 
-`up` checks the registries for newer `sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine` and `cloudflared:latest` images. Unchanged images cost a manifest request each and keep the build cache; changed ones are pulled, and only the containers on them are recreated. The tunnel, and so the public URL, restarts only when cloudflared changed, it is not running, or `--new-url` is given. `--no-pull` skips the check; a registry that cannot be reached is a warning, not a failure. `schedule` keeps this going without you: a systemd user timer that brings the site back after a reboot and picks up image updates nightly. It deploys the checkout as it is and never runs `git pull`. It needs lingering (`sudo loginctl enable-linger $USER`) to run while you are logged out.
+`up` checks the registries for newer `sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine` and `cloudflared:latest` images. Unchanged images cost a manifest request each and keep the build cache. PostgreSQL and the site are recreated when an image, `compose.yaml` or `.env` changed, or when the site is running but `127.0.0.1:8090` does not answer for a minute; otherwise stopped containers are just started. The tunnel, and so the public URL, restarts only when cloudflared changed, it is not running, Cloudflare answers 530 or 502 for its URL, or `--new-url` is given. `--no-pull` skips the check; a registry that cannot be reached is a warning, not a failure.
+
+`status` checks the site locally and through the tunnel, and exits 1 when either fails; `up --no-build --no-pull` repairs it.
+
+`schedule` keeps this going without you: a systemd user timer that brings the site back after a reboot and picks up image updates nightly. It deploys the checkout as it is and never runs `git pull`. It needs lingering (`sudo loginctl enable-linger $USER`) to run while you are logged out. Its units are user units, so inspect them with `systemctl --user` and `journalctl --user`. After pulling a change to `instance.sh`, `up` and `status` warn when the installed units are out of date; run `schedule` again to replace them.
 
 ## Develop
 
@@ -1166,10 +1170,10 @@ Status: accepted
 
 ================================================================================
 FILE:     docs/adr/0010-hosting.md
-SIZE:     3.56 KB (3650 bytes)
-LINES:    19
-SHA256:   a710b1dbf5fe4e0d2451407bf6950903c44cdac6845f4b043baa31a6960d94be
-MODIFIED: 2026-12-19 14:04:32 (UTC)
+SIZE:     5.10 KB (5225 bytes)
+LINES:    22
+SHA256:   ed5dd236d3f248bc35aa2f86d8f666166949efcc8de9c3543f2e7201334f43b0
+MODIFIED: 2026-12-20 23:40:29 (UTC)
 ================================================================================
 
 # 0010 Quick tunnels, side by side with MyRestaurant
@@ -1180,7 +1184,10 @@ Status: accepted
 - It runs on the same host as MyRestaurant without clashing: compose project `myblazorplayground`, web on `127.0.0.1:8090`, PostgreSQL on `127.0.0.1:5433` (MyRestaurant uses 8080, 8443 and 5432), its own volume, image name and tunnel container (`myblazorplayground-tunnel`).
 - `scripts/instance.sh up` builds, starts PostgreSQL and the site, waits for `/health/ready`, starts cloudflared with host networking and prints the URL and, before setup, the setup code. `url`, `status`, `logs`, `backup`, `restore`, `down` and `reset` cover the rest.
 - Image updates: tags are floating (`sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine`, `cloudflared:latest`), and engines only pull a tag that is missing, so security rebuilds under the same tag never arrived. `up` now pulls every one of them first. An unchanged image is one manifest request and no download, so checking on every run is cheaper than tracking when we last checked. A new base image invalidates the Containerfile layers after it, including `apt-get`, so the rebuilt runtime gets the patched packages without an `apt-get upgrade`. A registry that cannot be reached leaves the local copy in use.
-- podman-compose recreates containers only when the compose file's hash changes, so a newer image under the same tag would be ignored. `up` compares each container's image with the tag's current image and passes `--force-recreate` when they differ. The tunnel is replaced only when cloudflared's image changed, it is not running, or `--new-url` is given, because every replacement changes the public URL.
+- podman-compose recreates containers only when the compose file's hash changes, so a newer image under the same tag would be ignored. `up` compares each container's image with the tag's current image and passes `--force-recreate` when they differ. The tunnel is replaced only when cloudflared's image changed, it is not running, Cloudflare answers 530 (tunnel gone, error 1033) or 502 for its URL while the site answers locally, or `--new-url` is given, because every replacement changes the public URL. A URL that cannot be reached from the server at all (DNS) is not a reason to replace it.
+- podman-compose 1.3 `up` runs `podman run` for every service even when the container exists, logs "name is already in use", then starts it. `up` no longer calls compose when both containers exist and nothing changed: it starts the stopped ones with the engine. Changes to `compose.yaml` or `.env` are detected by a hash kept in `~/.local/state/myblazorplayground/compose.sha256`, and a mismatch, a missing container, a newer image or a running site that does not answer on `127.0.0.1:8090` for `PLAYGROUND_STUCK_WAIT` seconds (60) recreates both with `--force-recreate`.
+- Rootless podman leaves `conmon` and the `rootlessport` port forwarder in the cgroup of whatever started the container. Started from the timer's oneshot service, they were in the service's cgroup, and systemd killed them when `up` finished: the container still showed "Up", but nothing listened on `127.0.0.1:8090` and the public URL stopped working. Every command that starts a container now runs in its own transient scope (`systemd-run --user --scope`) when podman and a user systemd are available, and the service sets `KillMode=process` so a leftover process is never killed. `up` and `status` warn when the installed units differ from what `schedule` writes now.
+- `status` checks the site locally and through the tunnel, reports a failed timer run, and exits 1 when the site or the tunnel does not answer.
 - The postgres tag pins the major version, so a pulled image is a minor release on the same data directory. Moving majors stays a deliberate change with a dump and restore.
 - `schedule` installs a systemd user timer that runs `up` two minutes after boot (podman does not restart containers after a reboot by itself) and at 04:30 daily. It never runs `git pull`: code reaches the server only when someone pulls it. `up`, `down`, `reset` and `restore` hold a lock on the script, so the timer and a manual run do not overlap. `down` and `reset` warn while the timer exists.
 - `SOURCE_REVISION` is declared just before `dotnet publish`, so a new commit no longer invalidates the `dotnet restore` layer.
@@ -2061,10 +2068,10 @@ log "$CYAN" "Total source size: ${TOTAL_MB} MB across ${FILE_COUNT} files"
 
 ================================================================================
 FILE:     scripts/instance.sh
-SIZE:     10.97 KB (11231 bytes)
-LINES:    305
-SHA256:   6c53db7655e98a50a1e8aeac62793eb1165c60729cd705ad08d02644a6410dc5
-MODIFIED: 2026-12-19 14:03:38 (UTC)
+SIZE:     15.06 KB (15418 bytes)
+LINES:    444
+SHA256:   161e0afa878faf859407838ae4f3fd0f7825da99c5e526b287e4d42d27605d2a
+MODIFIED: 2026-12-20 23:39:48 (UTC)
 ================================================================================
 
 #!/usr/bin/env bash
@@ -2075,7 +2082,7 @@ MODIFIED: 2026-12-19 14:03:38 (UTC)
 #                                                      pull newer images, build, start, open the tunnel, print the URL
 #   scripts/instance.sh url                            print the current public URL
 #   scripts/instance.sh setup-code                     print the one-time code for /setup
-#   scripts/instance.sh status                         what is running
+#   scripts/instance.sh status                         what is running and whether it answers (exit 1 if not)
 #   scripts/instance.sh logs [web|postgres|tunnel] [-f]
 #   scripts/instance.sh backup                         dump the database to backups/
 #   scripts/instance.sh restore <file>                 restore a dump (replaces everything)
@@ -2085,8 +2092,9 @@ MODIFIED: 2026-12-19 14:03:38 (UTC)
 #   scripts/instance.sh unschedule                     remove that timer
 #
 # 'up' asks the registries for newer base, postgres and cloudflared images (a manifest check, no download when
-# nothing changed) and recreates only the containers whose image changed. A quick tunnel's URL changes whenever
-# the tunnel restarts, which 'up' does only with --new-url, when it is not running or when cloudflared changed.
+# nothing changed) and recreates the containers when an image, compose.yaml or .env changed, or when the site is
+# running but not answering. A quick tunnel's URL changes whenever the tunnel restarts, which 'up' does only with
+# --new-url, when it is not running, when cloudflared changed or when Cloudflare reports the tunnel as gone.
 #
 
 set -euo pipefail
@@ -2099,9 +2107,12 @@ TUNNEL_CONTAINER="${PLAYGROUND_TUNNEL_CONTAINER:-myblazorplayground-tunnel}"
 CLOUDFLARED_IMAGE="${CLOUDFLARED_IMAGE:-docker.io/cloudflare/cloudflared:latest}"
 URL_WAIT="${PLAYGROUND_URL_WAIT:-120}"
 READY_WAIT="${PLAYGROUND_READY_WAIT:-300}"
+STUCK_WAIT="${PLAYGROUND_STUCK_WAIT:-60}"
 LOCK_WAIT="${PLAYGROUND_LOCK_WAIT:-1800}"
 UNIT="myblazorplayground-instance"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/$PROJECT"
+CONFIG_STAMP="$STATE_DIR/compose.sha256"
 
 usage() {
     awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$SELF"
@@ -2124,6 +2135,25 @@ detect_engine
 ensure_env
 WEB_PORT="$(env_value PLAYGROUND_WEB_PORT 8090)"
 TARGET="http://127.0.0.1:${WEB_PORT}"
+
+own_scope() {
+    if [[ -z "${OWN_SCOPE:-}" ]]; then
+        OWN_SCOPE=0
+        if [[ "$ENGINE" == podman ]] && command -v systemd-run >/dev/null 2>&1 \
+            && systemctl --user show-environment >/dev/null 2>&1; then
+            OWN_SCOPE=1
+        fi
+    fi
+    (( OWN_SCOPE ))
+}
+
+detached() {
+    if own_scope; then
+        systemd-run --user --scope --quiet --collect -- "$@"
+    else
+        "$@"
+    fi
+}
 
 image_id() {
     "$ENGINE" image inspect -f '{{.Id}}' "$1" 2>/dev/null || true
@@ -2167,16 +2197,91 @@ outdated_services() {
     done
 }
 
+running() {
+    [[ "$("$ENGINE" inspect -f '{{.State.Running}}' "$1" 2>/dev/null || true)" == "true" ]]
+}
+
+config_hash() {
+    cat "$ROOT/compose.yaml" "$ROOT/.env" | sha256sum | awk '{ print $1 }'
+}
+
+config_changed() {
+    [[ "$(cat "$CONFIG_STAMP" 2>/dev/null || true)" != "$(config_hash)" ]]
+}
+
+web_stuck() {
+    local id deadline=$(( SECONDS + STUCK_WAIT ))
+    id="$(compose_container web)"
+    [[ -n "$id" ]] && running "$id" || return 1
+    while (( SECONDS < deadline )); do
+        http_ok "${TARGET}/health/ready" && return 1
+        sleep 3
+    done
+    return 0
+}
+
+start_services() {
+    local reason="$1" service id present=0 missing=0
+    for service in postgres web; do
+        if [[ -n "$(compose_container "$service")" ]]; then present=1; else missing=1; fi
+    done
+    if [[ -z "$reason" ]] && (( present )); then
+        if (( missing )); then
+            reason="a container is missing"
+        elif config_changed; then
+            reason="compose.yaml or .env changed"
+        fi
+    fi
+    if [[ -n "$reason" ]]; then
+        log "recreating postgres and web (${reason})"
+        detached "${COMPOSE[@]}" up -d --force-recreate postgres web
+    elif (( missing )); then
+        log "creating postgres and web"
+        detached "${COMPOSE[@]}" up -d postgres web
+    else
+        log "starting postgres and web"
+        for service in postgres web; do
+            id="$(compose_container "$service")"
+            running "$id" || detached "$ENGINE" start "$id" >/dev/null
+        done
+    fi
+    mkdir -p "$STATE_DIR"
+    config_hash >"$CONFIG_STAMP"
+}
+
 tunnel_url() {
     "$ENGINE" logs "$TUNNEL_CONTAINER" 2>&1 | grep -oE 'https://[A-Za-z0-9.-]+\.trycloudflare\.com' | tail -n 1 || true
 }
 
 tunnel_running() {
-    [[ "$("$ENGINE" inspect -f '{{.State.Running}}' "$TUNNEL_CONTAINER" 2>/dev/null || true)" == "true" ]]
+    running "$TUNNEL_CONTAINER"
 }
 
 tunnel_outdated() {
     [[ "$(container_image_id "$TUNNEL_CONTAINER")" != "$(image_id "$CLOUDFLARED_IMAGE")" ]]
+}
+
+public_status() {
+    local url="$1" code attempt
+    for attempt in 1 2 3; do
+        code="$(http_status "${url}/health/ready")"
+        [[ "$code" == 530 || "$code" == 502 ]] || break
+        (( attempt < 3 )) && sleep 5
+    done
+    printf '%s\n' "$code"
+}
+
+tunnel_gone() {
+    local url code
+    tunnel_running || return 1
+    url="$(tunnel_url)"
+    [[ -n "$url" ]] || return 0
+    code="$(public_status "$url")"
+    case "$code" in
+        530 | 502) warn "Cloudflare answers ${code} for ${url}: the tunnel is gone; opening a new one."; return 0 ;;
+        000) warn "could not reach ${url} from here; keeping the tunnel." ;;
+    esac
+    return 1
 }
 
 wait_ready() {
@@ -2193,7 +2298,7 @@ start_tunnel() {
     if (( fresh )) || ! tunnel_running || tunnel_outdated; then
         "$ENGINE" rm -f "$TUNNEL_CONTAINER" >/dev/null 2>&1 || true
         log "opening a quick tunnel to ${TARGET}"
-        "$ENGINE" run -d --name "$TUNNEL_CONTAINER" --network host --restart unless-stopped \
+        detached "$ENGINE" run -d --name "$TUNNEL_CONTAINER" --network host --restart unless-stopped \
             "$CLOUDFLARED_IMAGE" tunnel --no-autoupdate --url "$TARGET" >/dev/null
     fi
     local deadline=$(( SECONDS + URL_WAIT )) url=""
@@ -2213,6 +2318,44 @@ setup_code() {
 
 scheduled() {
     [[ -f "$UNIT_DIR/$UNIT.timer" ]]
+}
+
+service_unit() {
+    cat <<UNIT
+[Unit]
+Description=my blazor playground: pull newer images, rebuild and keep the site up
+
+[Service]
+Type=oneshot
+WorkingDirectory=${ROOT}
+Environment=CONTAINER_ENGINE=${ENGINE}
+ExecStart=/usr/bin/env bash "${SELF}" up
+TimeoutStartSec=30min
+KillMode=process
+UNIT
+}
+
+timer_unit() {
+    cat <<UNIT
+[Unit]
+Description=Run ${UNIT}.service after boot and every night
+
+[Timer]
+OnBootSec=2min
+OnCalendar=*-*-* 04:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+}
+
+warn_if_unit_stale() {
+    scheduled || return 0
+    [[ "$(cat "$UNIT_DIR/$UNIT.service" 2>/dev/null || true)" == "$(service_unit)" \
+        && "$(cat "$UNIT_DIR/$UNIT.timer")" == "$(timer_unit)" ]] \
+        || warn "the installed timer is from an older instance.sh; run '$SELF schedule' to replace it."
+    return 0
 }
 
 warn_if_scheduled() {
@@ -2236,21 +2379,23 @@ case "$command" in
         (( pull )) && pull_images
         if (( build )); then
             if git -C "$ROOT" rev-parse HEAD >/dev/null 2>&1; then
-                export SOURCE_REVISION="$(git -C "$ROOT" rev-parse HEAD)"
+                SOURCE_REVISION="$(git -C "$ROOT" rev-parse HEAD)"
+                export SOURCE_REVISION
             fi
             log "building the web image"
             "${COMPOSE[@]}" build web
         fi
+        reason=""
         outdated="$(outdated_services | paste -sd ' ' -)"
         if [[ -n "$outdated" ]]; then
-            log "starting postgres and web (newer image for: ${outdated})"
-            "${COMPOSE[@]}" up -d --force-recreate postgres web
-        else
-            log "starting postgres and web"
-            "${COMPOSE[@]}" up -d postgres web
+            reason="newer image for: ${outdated}"
+        elif web_stuck; then
+            reason="web is running but ${TARGET} does not answer"
         fi
+        start_services "$reason"
         log "waiting for ${TARGET}/health/ready"
         wait_ready || { "${COMPOSE[@]}" logs --tail 60 web >&2 || true; die "the site did not become ready in ${READY_WAIT}s."; }
+        (( fresh )) || ! tunnel_gone || fresh=1
         url="$(start_tunnel "$fresh")"
         code="$(setup_code)"
         cat >&2 <<BANNER
@@ -2264,6 +2409,7 @@ $( [[ -n "$code" ]] && printf '  Setup code:  %s  (open %s/setup to create the f
   The quick tunnel URL changes when the tunnel restarts. '$SELF url' prints the current one.
 
 BANNER
+        warn_if_unit_stale
         printf '%s\n' "$url"
         ;;
     url)
@@ -2277,14 +2423,34 @@ BANNER
         printf '%s\n' "$code"
         ;;
     status)
+        healthy=1
         "${COMPOSE[@]}" ps
         "$ENGINE" ps --filter "name=${TUNNEL_CONTAINER}"
-        if http_ok "${TARGET}/health/ready"; then log "site: ready at ${TARGET}"; else warn "site: not answering at ${TARGET}"; fi
+        if http_ok "${TARGET}/health/ready"; then
+            log "site: ready at ${TARGET}"
+        else
+            healthy=0
+            warn "site: not answering at ${TARGET}"
+        fi
         url="$(tunnel_url)"
-        [[ -n "$url" ]] && log "tunnel: ${url}"
+        if ! tunnel_running || [[ -z "$url" ]]; then
+            healthy=0
+            warn "tunnel: not running"
+        else
+            code="$(public_status "$url")"
+            case "$code" in
+                2??) log "tunnel: ${url} (answering)" ;;
+                000) warn "tunnel: ${url} (could not reach it from here)" ;;
+                *) healthy=0; warn "tunnel: ${url} (HTTP ${code})" ;;
+            esac
+        fi
         if scheduled && command -v systemctl >/dev/null 2>&1; then
             systemctl --user list-timers --all "$UNIT.timer" --no-pager || true
+            systemctl --user is-failed --quiet "$UNIT.service" \
+                && warn "the last timer run failed: journalctl --user -u ${UNIT}.service -n 50"
         fi
+        warn_if_unit_stale
+        (( healthy )) || { warn "not healthy; '$SELF up --no-build --no-pull' repairs it."; exit 1; }
         ;;
     logs)
         what="${1:-web}"
@@ -2311,7 +2477,7 @@ BANNER
         db="$(env_value POSTGRES_DB playground)"
         "${COMPOSE[@]}" stop web
         "${COMPOSE[@]}" exec -T postgres pg_restore -U "$user" -d "$db" --clean --if-exists --no-owner <"$file"
-        "${COMPOSE[@]}" start web
+        detached "${COMPOSE[@]}" start web
         log "restored ${file}"
         ;;
     down)
@@ -2328,31 +2494,11 @@ BANNER
     schedule)
         require systemctl
         mkdir -p "$UNIT_DIR"
-        cat >"$UNIT_DIR/$UNIT.service" <<UNIT
-[Unit]
-Description=my blazor playground: pull newer images, rebuild and keep the site up
-
-[Service]
-Type=oneshot
-WorkingDirectory=${ROOT}
-Environment=CONTAINER_ENGINE=${ENGINE}
-ExecStart=/usr/bin/env bash "${SELF}" up
-TimeoutStartSec=30min
-UNIT
-        cat >"$UNIT_DIR/$UNIT.timer" <<UNIT
-[Unit]
-Description=Run ${UNIT}.service after boot and every night
-
-[Timer]
-OnBootSec=2min
-OnCalendar=*-*-* 04:30:00
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-UNIT
+        service_unit >"$UNIT_DIR/$UNIT.service"
+        timer_unit >"$UNIT_DIR/$UNIT.timer"
         systemctl --user daemon-reload
         systemctl --user enable --now "$UNIT.timer"
+        systemctl --user reset-failed "$UNIT.service" >/dev/null 2>&1 || true
         log "scheduled: after boot and at 04:30 daily. Runs: journalctl --user -u ${UNIT}.service"
         if [[ "$(loginctl show-user "$(id -un)" --property=Linger --value 2>/dev/null || true)" != "yes" ]]; then
             warn "lingering is off, so the timer only runs while you are logged in: sudo loginctl enable-linger $(id -un)"
@@ -2376,10 +2522,10 @@ esac
 
 ================================================================================
 FILE:     scripts/lib.sh
-SIZE:     2.53 KB (2594 bytes)
-LINES:    73
-SHA256:   565b922c43c5c8b05c7954860f808914cdcea4d7ad1d2c0c20e0f874ce494ba6
-MODIFIED: 2026-11-19 10:54:47 (UTC)
+SIZE:     2.72 KB (2784 bytes)
+LINES:    81
+SHA256:   5b2d9dc48628d1df1f1b4ad70d0ee0fbd5e8382badde9d872f2372d745578ef9
+MODIFIED: 2026-12-20 23:40:01 (UTC)
 ================================================================================
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -2453,6 +2599,14 @@ http_ok() {
         curl -fsS -o /dev/null --max-time 5 "$1" >/dev/null 2>&1
     else
         wget -q -T 5 -O /dev/null "$1" >/dev/null 2>&1
+    fi
+}
+
+http_status() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1" 2>/dev/null || true
+    else
+        printf '000\n'
     fi
 }
 
@@ -42697,9 +42851,9 @@ describe('enhance', () => {
 
 
 ===============================================================================
-EXPORT COMPLETED (UTC): 2026-12-20 23:22:27
+EXPORT COMPLETED (UTC): 2026-12-20 23:40:57
 Total Files Exported:   397
-Total Source Size:      1.30 MB (1362478 bytes)
+Total Source Size:      1.31 MB (1368977 bytes)
 Output File:            /home/kushal/src/dotnet/myblazorplayground/docs/llm/dump.txt
 ===============================================================================
-DUMP SHA256 (of all lines above this one): 3f02f6cd1f3b6b9028d52b27276ad2a946cbb67dee9f237a880d50626a603fce
+DUMP SHA256 (of all lines above this one): d1f0356a6e6ad2153c517532c1d7bd9ec942e52f5911e82545f11d517a4829d8
