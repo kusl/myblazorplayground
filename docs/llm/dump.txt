@@ -1,8 +1,8 @@
 ===============================================================================
 PROJECT EXPORT
-Generated (UTC): 2026-12-20 23:56:57
+Generated (UTC): 2026-12-21 00:03:15
 Project Path:    /home/kushal/src/dotnet/myblazorplayground
-Git Commit:      a3a602ae312fa46080365a31be4cc61e43383222
+Git Commit:      be6540b81abf5b581915e9483f9613397cd5f73a
 Git Branch:      main
 Git Dirty:       no
 .NET SDK:        11.0.100
@@ -840,10 +840,10 @@ MODIFIED: 2026-11-19 10:12:55 (UTC)
 
 ================================================================================
 FILE:     README.md
-SIZE:     5.41 KB (5535 bytes)
+SIZE:     5.47 KB (5597 bytes)
 LINES:    68
-SHA256:   1893c751d7832abc872eb97fd50f7d4937a3559f3883b701dc15257757240f6a
-MODIFIED: 2026-12-20 23:40:13 (UTC)
+SHA256:   ffb0f7c57f802ce088b1afd7808bcfee61b932a12102fd24ac4b65c1c7f892fc
+MODIFIED: 2026-12-21 00:02:16 (UTC)
 ================================================================================
 
 # my blazor playground
@@ -868,7 +868,7 @@ scripts/instance.sh status | logs [web|postgres|tunnel] [-f] | backup | restore 
 
 Needs podman with podman-compose (or docker with compose). It uses `127.0.0.1:8090` and `127.0.0.1:5433`, compose project `myblazorplayground` and container `myblazorplayground-tunnel`, so it runs next to MyRestaurant. The first run writes `.env` with a random database password; keep it.
 
-`up` checks the registries for newer `sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine` and `cloudflared:latest` images. Unchanged images cost a manifest request each and keep the build cache. PostgreSQL and the site are recreated when an image, `compose.yaml` or `.env` changed, or when the site is running but `127.0.0.1:8090` does not answer for a minute; otherwise stopped containers are just started. The tunnel, and so the public URL, restarts only when cloudflared changed, it is not running, Cloudflare answers 530 or 502 for its URL, or `--new-url` is given. `--no-pull` skips the check; a registry that cannot be reached is a warning, not a failure.
+`up` checks the registries for newer `sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine` and `cloudflared:latest` images. Unchanged images cost a manifest request each and keep the build cache. PostgreSQL and the site are recreated when an image, `compose.yaml` or `.env` changed, or when the site is running but `127.0.0.1:8090` does not answer for a minute; otherwise stopped containers are just started. The tunnel, and so the public URL, restarts only when cloudflared changed, it is not running, Cloudflare answers 530 or 502 for its URL, cloudflared reports no connection on `127.0.0.1:20290/ready`, or `--new-url` is given. `--no-pull` skips the check; a registry that cannot be reached is a warning, not a failure.
 
 `status` checks the site locally and through the tunnel, and exits 1 when either fails; `up --no-build --no-pull` repairs it.
 
@@ -1170,10 +1170,10 @@ Status: accepted
 
 ================================================================================
 FILE:     docs/adr/0010-hosting.md
-SIZE:     5.10 KB (5225 bytes)
-LINES:    22
-SHA256:   ed5dd236d3f248bc35aa2f86d8f666166949efcc8de9c3543f2e7201334f43b0
-MODIFIED: 2026-12-20 23:40:29 (UTC)
+SIZE:     5.68 KB (5813 bytes)
+LINES:    23
+SHA256:   87ceadecf882487eff574d5bdd4eae781b632effab8a036e262253722eaa1a23
+MODIFIED: 2026-12-21 00:02:27 (UTC)
 ================================================================================
 
 # 0010 Quick tunnels, side by side with MyRestaurant
@@ -1184,9 +1184,10 @@ Status: accepted
 - It runs on the same host as MyRestaurant without clashing: compose project `myblazorplayground`, web on `127.0.0.1:8090`, PostgreSQL on `127.0.0.1:5433` (MyRestaurant uses 8080, 8443 and 5432), its own volume, image name and tunnel container (`myblazorplayground-tunnel`).
 - `scripts/instance.sh up` builds, starts PostgreSQL and the site, waits for `/health/ready`, starts cloudflared with host networking and prints the URL and, before setup, the setup code. `url`, `status`, `logs`, `backup`, `restore`, `down` and `reset` cover the rest.
 - Image updates: tags are floating (`sdk:11.0`, `aspnet:11.0`, `postgres:18-alpine`, `cloudflared:latest`), and engines only pull a tag that is missing, so security rebuilds under the same tag never arrived. `up` now pulls every one of them first. An unchanged image is one manifest request and no download, so checking on every run is cheaper than tracking when we last checked. A new base image invalidates the Containerfile layers after it, including `apt-get`, so the rebuilt runtime gets the patched packages without an `apt-get upgrade`. A registry that cannot be reached leaves the local copy in use.
-- podman-compose recreates containers only when the compose file's hash changes, so a newer image under the same tag would be ignored. `up` compares each container's image with the tag's current image and passes `--force-recreate` when they differ. The tunnel is replaced only when cloudflared's image changed, it is not running, Cloudflare answers 530 (tunnel gone, error 1033) or 502 for its URL while the site answers locally, or `--new-url` is given, because every replacement changes the public URL. A URL that cannot be reached from the server at all (DNS) is not a reason to replace it.
-- podman-compose 1.3 `up` runs `podman run` for every service even when the container exists, logs "name is already in use", then starts it. `up` no longer calls compose when both containers exist and nothing changed: it starts the stopped ones with the engine. Changes to `compose.yaml` or `.env` are detected by a hash kept in `~/.local/state/myblazorplayground/compose.sha256`, and a mismatch, a missing container, a newer image or a running site that does not answer on `127.0.0.1:8090` for `PLAYGROUND_STUCK_WAIT` seconds (60) recreates both with `--force-recreate`.
+- podman-compose recreates containers only when the compose file's hash changes, so a newer image under the same tag would be ignored. `up` compares each container's image with the tag's current image and passes `--force-recreate` when they differ. The tunnel is replaced only when cloudflared's image changed, it is not running, Cloudflare answers 530 (tunnel gone, error 1033) or 502 for its URL while the site answers locally, cloudflared's own `/ready` (pinned to `127.0.0.1:20290` with `--metrics`, `PLAYGROUND_TUNNEL_METRICS`) answers 503, or `--new-url` is given, because every replacement changes the public URL. A URL that cannot be reached from the server at all (DNS) is not a reason to replace it. The public check falls back to `wget` when the host has no `curl`; without that fallback every check read as unreachable and a dead tunnel was kept.
+- podman-compose 1.3 `up` runs `podman run` for every service even when the container exists, logs "name is already in use", then starts it. `up` no longer calls compose when both containers exist and nothing changed: it starts the stopped ones with the engine. Changes to `compose.yaml` or `.env` are detected by a hash kept in `~/.local/state/myblazorplayground/compose.sha256`, and a mismatch, a missing container, a newer image or a running site that does not answer on `127.0.0.1:8090` for `PLAYGROUND_STUCK_WAIT` seconds (60) recreates both: `up` stops and removes the existing containers itself, then runs `compose up -d`. `--force-recreate` is not used, because podman-compose's `down` errors on a container that is already gone.
 - Rootless podman leaves `conmon` and the `rootlessport` port forwarder in the cgroup of whatever started the container. Started from the timer's oneshot service, they were in the service's cgroup, and systemd killed them when `up` finished: the container still showed "Up", but nothing listened on `127.0.0.1:8090` and the public URL stopped working. Every command that starts a container now runs in its own transient scope (`systemd-run --user --scope`) when podman and a user systemd are available, and the service sets `KillMode=process` so a leftover process is never killed. `up` and `status` warn when the installed units differ from what `schedule` writes now.
+- podman builds OCI images by default, which drop `HEALTHCHECK`, so the web container never showed a health state. `up` builds with `BUILDAH_FORMAT=docker`.
 - `status` checks the site locally and through the tunnel, reports a failed timer run, and exits 1 when the site or the tunnel does not answer.
 - The postgres tag pins the major version, so a pulled image is a minor release on the same data directory. Moving majors stays a deliberate change with a dump and restore.
 - `schedule` installs a systemd user timer that runs `up` two minutes after boot (podman does not restart containers after a reboot by itself) and at 04:30 daily. It never runs `git pull`: code reaches the server only when someone pulls it. `up`, `down`, `reset` and `restore` hold a lock on the script, so the timer and a manual run do not overlap. `down` and `reset` warn while the timer exists.
@@ -2068,10 +2069,10 @@ log "$CYAN" "Total source size: ${TOTAL_MB} MB across ${FILE_COUNT} files"
 
 ================================================================================
 FILE:     scripts/instance.sh
-SIZE:     15.06 KB (15418 bytes)
-LINES:    444
-SHA256:   161e0afa878faf859407838ae4f3fd0f7825da99c5e526b287e4d42d27605d2a
-MODIFIED: 2026-12-20 23:39:48 (UTC)
+SIZE:     15.88 KB (16257 bytes)
+LINES:    466
+SHA256:   afbcab4f9d437ee81b2eb6a3ea08030d094d3f9d89b2ec1359f9d95154f2a689
+MODIFIED: 2026-12-21 00:01:55 (UTC)
 ================================================================================
 
 #!/usr/bin/env bash
@@ -2108,6 +2109,7 @@ CLOUDFLARED_IMAGE="${CLOUDFLARED_IMAGE:-docker.io/cloudflare/cloudflared:latest}
 URL_WAIT="${PLAYGROUND_URL_WAIT:-120}"
 READY_WAIT="${PLAYGROUND_READY_WAIT:-300}"
 STUCK_WAIT="${PLAYGROUND_STUCK_WAIT:-60}"
+TUNNEL_METRICS="${PLAYGROUND_TUNNEL_METRICS:-127.0.0.1:20290}"
 LOCK_WAIT="${PLAYGROUND_LOCK_WAIT:-1800}"
 UNIT="myblazorplayground-instance"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
@@ -2220,6 +2222,17 @@ web_stuck() {
     return 0
 }
 
+remove_services() {
+    local service id ids=()
+    for service in web postgres; do
+        id="$(compose_container "$service")"
+        [[ -n "$id" ]] && ids+=("$id")
+    done
+    (( ${#ids[@]} )) || return 0
+    "$ENGINE" stop -t 30 "${ids[@]}" >/dev/null 2>&1 || true
+    "$ENGINE" rm -f "${ids[@]}" >/dev/null
+}
+
 start_services() {
     local reason="$1" service id present=0 missing=0
     for service in postgres web; do
@@ -2234,7 +2247,8 @@ start_services() {
     fi
     if [[ -n "$reason" ]]; then
         log "recreating postgres and web (${reason})"
-        detached "${COMPOSE[@]}" up -d --force-recreate postgres web
+        remove_services
+        detached "${COMPOSE[@]}" up -d postgres web
     elif (( missing )); then
         log "creating postgres and web"
         detached "${COMPOSE[@]}" up -d postgres web
@@ -2271,11 +2285,16 @@ public_status() {
     printf '%s\n' "$code"
 }
 
+tunnel_connected() {
+    [[ "$(http_status "http://${TUNNEL_METRICS}/ready")" != 503 ]]
+}
+
 tunnel_gone() {
     local url code
     tunnel_running || return 1
     url="$(tunnel_url)"
     [[ -n "$url" ]] || return 0
+    tunnel_connected || { warn "cloudflared has no connection to Cloudflare; opening a new tunnel."; return 0; }
     code="$(public_status "$url")"
     case "$code" in
         530 | 502) warn "Cloudflare answers ${code} for ${url}: the tunnel is gone; opening a new one."; return 0 ;;
@@ -2299,7 +2318,7 @@ start_tunnel() {
         "$ENGINE" rm -f "$TUNNEL_CONTAINER" >/dev/null 2>&1 || true
         log "opening a quick tunnel to ${TARGET}"
         detached "$ENGINE" run -d --name "$TUNNEL_CONTAINER" --network host --restart unless-stopped \
-            "$CLOUDFLARED_IMAGE" tunnel --no-autoupdate --url "$TARGET" >/dev/null
+            "$CLOUDFLARED_IMAGE" tunnel --no-autoupdate --metrics "$TUNNEL_METRICS" --url "$TARGET" >/dev/null
     fi
     local deadline=$(( SECONDS + URL_WAIT )) url=""
     while (( SECONDS < deadline )); do
@@ -2383,6 +2402,7 @@ case "$command" in
                 export SOURCE_REVISION
             fi
             log "building the web image"
+            if [[ "$ENGINE" == podman ]]; then export BUILDAH_FORMAT=docker; fi
             "${COMPOSE[@]}" build web
         fi
         reason=""
@@ -2436,6 +2456,9 @@ BANNER
         if ! tunnel_running || [[ -z "$url" ]]; then
             healthy=0
             warn "tunnel: not running"
+        elif ! tunnel_connected; then
+            healthy=0
+            warn "tunnel: ${url} (cloudflared has no connection to Cloudflare)"
         else
             code="$(public_status "$url")"
             case "$code" in
@@ -2522,10 +2545,10 @@ esac
 
 ================================================================================
 FILE:     scripts/lib.sh
-SIZE:     2.72 KB (2784 bytes)
+SIZE:     2.82 KB (2887 bytes)
 LINES:    81
-SHA256:   5b2d9dc48628d1df1f1b4ad70d0ee0fbd5e8382badde9d872f2372d745578ef9
-MODIFIED: 2026-12-20 23:40:01 (UTC)
+SHA256:   a10f0c128cdb88c0cfa3dbaef74975209d63b2ac9d23ffb20540e2d2b6bacab8
+MODIFIED: 2026-12-21 00:02:06 (UTC)
 ================================================================================
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -2606,7 +2629,7 @@ http_status() {
     if command -v curl >/dev/null 2>&1; then
         curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1" 2>/dev/null || true
     else
-        printf '000\n'
+        wget -S -O /dev/null -T 10 --tries=1 "$1" 2>&1 | awk '$1 ~ /^HTTP\// { code = $2 } END { print code ? code : "000" }'
     fi
 }
 
@@ -42851,9 +42874,9 @@ describe('enhance', () => {
 
 
 ===============================================================================
-EXPORT COMPLETED (UTC): 2026-12-20 23:57:02
+EXPORT COMPLETED (UTC): 2026-12-21 00:03:19
 Total Files Exported:   397
-Total Source Size:      1.31 MB (1368977 bytes)
+Total Source Size:      1.31 MB (1370569 bytes)
 Output File:            /home/kushal/src/dotnet/myblazorplayground/docs/llm/dump.txt
 ===============================================================================
-DUMP SHA256 (of all lines above this one): 085c8513ba5327b367dd97df43eaf5909210af9be57a4a68345dfa4192f00fed
+DUMP SHA256 (of all lines above this one): 0bd3a97108b819d04608e3b16a1641a0dd87754fe87954e1df8e0c005c117f25
