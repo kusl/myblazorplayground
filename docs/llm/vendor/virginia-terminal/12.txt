@@ -1,0 +1,463 @@
+kushal@fedora:~/src/dotnet/myblazorplayground$ ssh virginia
+Linux virginia 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 20 19:05:56 2026 from 100.105.139.82
+kushal@virginia:~$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh schedule; time bash scripts/instance.sh status;
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.019s
+user	0m0.009s
+sys	0m0.010s
+remote: Enumerating objects: 153, done.
+remote: Counting objects: 100% (153/153), done.
+remote: Compressing objects: 100% (53/53), done.
+remote: Total 109 (delta 60), reused 104 (delta 55), pack-reused 0 (from 0)
+Receiving objects: 100% (109/109), 88.17 KiB | 6.30 MiB/s, done.
+Resolving deltas: 100% (60/60), completed with 39 local objects.
+From https://github.com/kusl/myblazorplayground
+   96a7944..24baacf  main       -> origin/main
+
+real	0m0.557s
+user	0m0.242s
+sys	0m0.059s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (local out of date)
+
+real	0m0.299s
+user	0m0.093s
+sys	0m0.027s
+On branch main
+Your branch is behind 'origin/main' by 9 commits, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+nothing to commit, working tree clean
+Updating 96a7944..24baacf
+Fast-forward
+ README.md                                                              |    2 +-
+ docs/adr/README.md                                                     |    2 +-
+ docs/adr/homes/0007-details.md                                         |    5 +-
+ docs/adr/homes/0010-history-and-monthly-amounts.md                     |    8 +
+ docs/llm/dump.txt                                                      |  599 +++++++++++++++++++++++++++++++++++++++++++--------
+ docs/llm/vendor/claude/archives/myblazorplayground-home-history.tar.gz |  Bin 0 -> 25640 bytes
+ docs/llm/vendor/claude/prompts/7.md                                    | 1563 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/terminal/19.txt                                        |  909 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/terminal/20.txt                                        |  910 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/virginia-terminal/11.txt                               |   97 ++++++++-
+ src/MyBlazorPlayground.Web/Components/Pages/ListingPage.razor          |   24 ++-
+ src/MyBlazorPlayground.Web/Components/Pages/ListingPage.razor.css      |   28 +++
+ src/MyBlazorPlayground.Web/Components/Pages/ListingPage.razor.js       |   32 ++-
+ src/MyBlazorPlayground.Web/Nest/Listing.cs                             |    5 +
+ src/MyBlazorPlayground.Web/Nest/ListingFields.cs                       |   41 +++-
+ src/MyBlazorPlayground.Web/Nest/ListingIndex.cs                        |   23 +-
+ src/MyBlazorPlayground.Web/wwwroot/js/fields.js                        |   30 ++-
+ src/MyBlazorPlayground.Web/wwwroot/js/merge.js                         |   15 +-
+ tests/MyBlazorPlayground.Web.Tests/Nest/ListingIndexTests.cs           |   40 ++++
+ tests/MyBlazorPlayground.Web.Tests/Nest/TestSupport.cs                 |    4 +-
+ tests/fixtures/nest/fields.json                                        |   24 +++
+ tests/fixtures/nest/listings.json                                      |  134 +++++++++++-
+ tests/js/nest/fields.test.js                                           |   20 ++
+ tests/js/nest/merge.test.js                                            |    5 +-
+ 24 files changed, 4406 insertions(+), 114 deletions(-)
+ create mode 100644 docs/adr/homes/0010-history-and-monthly-amounts.md
+ create mode 100644 docs/llm/vendor/claude/archives/myblazorplayground-home-history.tar.gz
+ create mode 100644 docs/llm/vendor/claude/prompts/7.md
+ create mode 100644 docs/llm/vendor/terminal/19.txt
+ create mode 100644 docs/llm/vendor/terminal/20.txt
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+[instance] scheduled: after boot and at 04:30 daily. Runs: journalctl --user -u myblazorplayground-instance.service
+
+real	0m0.657s
+user	0m0.047s
+sys	0m0.036s
+CONTAINER ID  IMAGE                                    COMMAND     CREATED         STATUS                   PORTS                     NAMES
+102e5962f7ae  docker.io/library/postgres:18-alpine     postgres    47 minutes ago  Up 47 minutes (healthy)  127.0.0.1:5433->5432/tcp  myblazorplayground_postgres_1
+e5882fda8870  localhost/myblazorplayground-web:latest              47 minutes ago  Up 47 minutes            127.0.0.1:8090->8080/tcp  myblazorplayground_web_1
+CONTAINER ID  IMAGE                                    COMMAND               CREATED         STATUS         PORTS       NAMES
+6fb24b699d33  docker.io/cloudflare/cloudflared:latest  tunnel --no-autou...  47 minutes ago  Up 47 minutes              myblazorplayground-tunnel
+[instance] site: ready at http://127.0.0.1:8090
+[instance] tunnel: https://editorial-hint-travels-covers.trycloudflare.com (answering)
+NEXT                        LEFT LAST                         PASSED UNIT                              ACTIVATES                          
+Mon 2026-12-21 04:30:00 EST   8h Sun 2026-12-20 04:30:01 EST 15h ago myblazorplayground-instance.timer myblazorplayground-instance.service
+
+1 timers listed.
+
+real	0m1.175s
+user	0m0.699s
+sys	0m0.216s
+kushal@virginia:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh down
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.009s
+user	0m0.000s
+sys	0m0.009s
+
+real	0m0.316s
+user	0m0.092s
+sys	0m0.050s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (up to date)
+
+real	0m0.275s
+user	0m0.101s
+sys	0m0.024s
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+myblazorplayground_postgres_1
+myblazorplayground_web_1
+myblazorplayground_web_1
+myblazorplayground_postgres_1
+e7a128af41985f47179af9899c2ce52858045e613ecbef47177c50a5a9521af9
+myblazorplayground_default
+[instance] warning: the timer from '/home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh schedule' starts the site again; run '/home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh unschedule' to stop that.
+
+real	0m11.963s
+user	0m1.004s
+sys	0m0.442s
+kushal@virginia:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh up
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.009s
+user	0m0.009s
+sys	0m0.001s
+
+real	0m0.295s
+user	0m0.096s
+sys	0m0.036s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (up to date)
+
+real	0m0.282s
+user	0m0.115s
+sys	0m0.019s
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+[instance] checking the registries for newer images
+Trying to pull docker.io/library/postgres:18-alpine...
+Getting image source signatures
+Copying blob 825740e4b121 skipped: already exists  
+Copying blob bc1158b21424 skipped: already exists  
+Copying blob 574c1d5ba9b8 skipped: already exists  
+Copying blob ad69d16e9605 skipped: already exists  
+Copying blob 1de743a9c557 skipped: already exists  
+Copying blob a7a378b9e450 skipped: already exists  
+Copying blob d4ce4616af0f skipped: already exists  
+Copying blob da0a1c98e295 skipped: already exists  
+Copying config 3489980cd9 done   | 
+Writing manifest to image destination
+[instance] building the web image
+[1/2] STEP 1/10: FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+[1/2] STEP 2/10: WORKDIR /source
+--> 91bd1ca0628e
+[1/2] STEP 3/10: COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
+--> 60e9dabcbe0d
+[1/2] STEP 4/10: COPY src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj src/MyBlazorPlayground.Domain/
+--> 3c79d25e4dc8
+[1/2] STEP 5/10: COPY src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj src/MyBlazorPlayground.Data/
+--> 60188a1950cc
+[1/2] STEP 6/10: COPY src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj src/MyBlazorPlayground.Web/
+--> c21ff34fd179
+[1/2] STEP 7/10: RUN dotnet restore src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj
+  Determining projects to restore...
+  Restored /source/src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj (in 558 ms).
+  Restored /source/src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj (in 4.11 sec).
+  Restored /source/src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj (in 4.11 sec).
+--> d048a6c9c9e7
+[1/2] STEP 8/10: COPY src/ src/
+--> 4139b22728a2
+[1/2] STEP 9/10: ARG SOURCE_REVISION=
+--> 806295bda8c5
+[1/2] STEP 10/10: RUN dotnet publish src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj         --configuration Release         --no-restore         --output /app         -p:UseAppHost=false         -p:SourceRevisionId="${SOURCE_REVISION}"     && find /app/wwwroot/_framework -name 'blazor.web*.js' | grep -q .     || { echo 'blazor.web.js is missing from the published site' >&2; exit 1; }
+  MyBlazorPlayground.Domain -> /source/src/MyBlazorPlayground.Domain/bin/Release/net11.0/MyBlazorPlayground.Domain.dll
+  MyBlazorPlayground.Data -> /source/src/MyBlazorPlayground.Data/bin/Release/net11.0/MyBlazorPlayground.Data.dll
+  MyBlazorPlayground.Web -> /source/src/MyBlazorPlayground.Web/bin/Release/net11.0/MyBlazorPlayground.Web.dll
+  MyBlazorPlayground.Web -> /app/
+--> 88c64a772a64
+[2/2] STEP 1/9: FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+[2/2] STEP 2/9: WORKDIR /app
+--> c93d0c459098
+[2/2] STEP 3/9: RUN apt-get update     && apt-get install -y --no-install-recommends tzdata curl     && rm -rf /var/lib/apt/lists/*
+Get:1 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+Get:2 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Get:3 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Get:4 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Get:5 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 Packages [54.1 kB]
+Get:6 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 Packages [189 kB]
+Get:7 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages [1874 kB]
+Get:8 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Packages [779 kB]
+Get:9 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages [20.1 MB]
+Get:10 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages [1061 kB]
+Get:11 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 Packages [840 kB]
+Get:12 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 Packages [352 kB]
+Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Packages [1027 kB]
+Get:14 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages [1260 kB]
+Get:15 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 Packages [40.9 kB]
+Get:16 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 Packages [873 kB]
+Get:17 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 Packages [3308 B]
+Fetched 29.0 MB in 4s (6749 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+tzdata is already the newest version (2026f-0ubuntu0.26.04.1).
+Solving dependencies...
+The following additional packages will be installed:
+  libbrotli1 libcurl4t64 libffi8 libgnutls30t64 libgssapi-krb5-2
+  libhogweed6t64 libidn2-0 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+  libldap-common libldap2 libnettle8t64 libnghttp2-14 libp11-kit0 libpsl5t64
+  librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+  libunistring5
+Suggested packages:
+  gnutls-bin krb5-doc krb5-user
+Recommended packages:
+  bash-completion krb5-locales publicsuffix libsasl2-modules
+The following NEW packages will be installed:
+  curl libbrotli1 libcurl4t64 libffi8 libgnutls30t64 libgssapi-krb5-2
+  libhogweed6t64 libidn2-0 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+  libldap-common libldap2 libnettle8t64 libnghttp2-14 libp11-kit0 libpsl5t64
+  librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+  libunistring5
+0 upgraded, 24 newly installed, 0 to remove and 4 not upgraded.
+Need to get 4780 kB of archives.
+After this operation, 14.2 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libffi8 amd64 3.5.2-4 [26.3 kB]
+Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64 libnettle8t64 amd64 3.10.2-1 [185 kB]
+Get:3 http://archive.ubuntu.com/ubuntu resolute/main amd64 libhogweed6t64 amd64 3.10.2-1 [201 kB]
+Get:4 http://archive.ubuntu.com/ubuntu resolute/main amd64 libunistring5 amd64 1.3-2build1 [610 kB]
+Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 libidn2-0 amd64 2.3.8-4build1 [67.6 kB]
+Get:6 http://archive.ubuntu.com/ubuntu resolute/main amd64 libp11-kit0 amd64 0.26.2-2 [313 kB]
+Get:7 http://archive.ubuntu.com/ubuntu resolute/main amd64 libtasn1-6 amd64 4.21.0-2 [45.3 kB]
+Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libgnutls30t64 amd64 3.8.12-2ubuntu1.1 [1029 kB]
+Get:9 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libkrb5support0 amd64 1.22.1-2ubuntu4.3 [34.8 kB]
+Get:10 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libk5crypto3 amd64 1.22.1-2ubuntu4.3 [82.0 kB]
+Get:11 http://archive.ubuntu.com/ubuntu resolute/main amd64 libkeyutils1 amd64 1.6.3-6ubuntu3 [10.6 kB]
+Get:12 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libkrb5-3 amd64 1.22.1-2ubuntu4.3 [361 kB]
+Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libgssapi-krb5-2 amd64 1.22.1-2ubuntu4.3 [147 kB]
+Get:14 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libnghttp2-14 amd64 1.68.0-2ubuntu0.3 [71.2 kB]
+Get:15 http://archive.ubuntu.com/ubuntu resolute/main amd64 libpsl5t64 amd64 0.21.2-1.1build2 [59.5 kB]
+Get:16 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libbrotli1 amd64 1.2.0-3ubuntu0.1 [343 kB]
+Get:17 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9ubuntu3.1 [18.5 kB]
+Get:18 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9ubuntu3.1 [54.0 kB]
+Get:19 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libldap-common all 2.6.13+dfsg-0ubuntu0.26.04.1 [25.8 kB]
+Get:20 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libldap2 amd64 2.6.13+dfsg-0ubuntu0.26.04.1 [194 kB]
+Get:21 http://archive.ubuntu.com/ubuntu resolute/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-3 [59.0 kB]
+Get:22 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libssh2-1t64 amd64 1.11.1-1ubuntu0.26.04.4 [138 kB]
+Get:23 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libcurl4t64 amd64 8.18.0-1ubuntu2.9 [431 kB]
+Get:24 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 curl amd64 8.18.0-1ubuntu2.9 [272 kB]
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 24.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+Fetched 4780 kB in 1s (4147 kB/s)
+Selecting previously unselected package libffi8:amd64.
+(Reading database ... 9587 files and directories currently installed.)
+Preparing to unpack .../00-libffi8_3.5.2-4_amd64.deb ...
+Unpacking libffi8:amd64 (3.5.2-4) ...
+Selecting previously unselected package libnettle8t64:amd64.
+Preparing to unpack .../01-libnettle8t64_3.10.2-1_amd64.deb ...
+Unpacking libnettle8t64:amd64 (3.10.2-1) ...
+Selecting previously unselected package libhogweed6t64:amd64.
+Preparing to unpack .../02-libhogweed6t64_3.10.2-1_amd64.deb ...
+Unpacking libhogweed6t64:amd64 (3.10.2-1) ...
+Selecting previously unselected package libunistring5:amd64.
+Preparing to unpack .../03-libunistring5_1.3-2build1_amd64.deb ...
+Unpacking libunistring5:amd64 (1.3-2build1) ...
+Selecting previously unselected package libidn2-0:amd64.
+Preparing to unpack .../04-libidn2-0_2.3.8-4build1_amd64.deb ...
+Unpacking libidn2-0:amd64 (2.3.8-4build1) ...
+Selecting previously unselected package libp11-kit0:amd64.
+Preparing to unpack .../05-libp11-kit0_0.26.2-2_amd64.deb ...
+Unpacking libp11-kit0:amd64 (0.26.2-2) ...
+Selecting previously unselected package libtasn1-6:amd64.
+Preparing to unpack .../06-libtasn1-6_4.21.0-2_amd64.deb ...
+Unpacking libtasn1-6:amd64 (4.21.0-2) ...
+Selecting previously unselected package libgnutls30t64:amd64.
+Preparing to unpack .../07-libgnutls30t64_3.8.12-2ubuntu1.1_amd64.deb ...
+Unpacking libgnutls30t64:amd64 (3.8.12-2ubuntu1.1) ...
+Selecting previously unselected package libkrb5support0:amd64.
+Preparing to unpack .../08-libkrb5support0_1.22.1-2ubuntu4.3_amd64.deb ...
+Unpacking libkrb5support0:amd64 (1.22.1-2ubuntu4.3) ...
+Selecting previously unselected package libk5crypto3:amd64.
+Preparing to unpack .../09-libk5crypto3_1.22.1-2ubuntu4.3_amd64.deb ...
+Unpacking libk5crypto3:amd64 (1.22.1-2ubuntu4.3) ...
+Selecting previously unselected package libkeyutils1:amd64.
+Preparing to unpack .../10-libkeyutils1_1.6.3-6ubuntu3_amd64.deb ...
+Unpacking libkeyutils1:amd64 (1.6.3-6ubuntu3) ...
+Selecting previously unselected package libkrb5-3:amd64.
+Preparing to unpack .../11-libkrb5-3_1.22.1-2ubuntu4.3_amd64.deb ...
+Unpacking libkrb5-3:amd64 (1.22.1-2ubuntu4.3) ...
+Selecting previously unselected package libgssapi-krb5-2:amd64.
+Preparing to unpack .../12-libgssapi-krb5-2_1.22.1-2ubuntu4.3_amd64.deb ...
+Unpacking libgssapi-krb5-2:amd64 (1.22.1-2ubuntu4.3) ...
+Selecting previously unselected package libnghttp2-14:amd64.
+Preparing to unpack .../13-libnghttp2-14_1.68.0-2ubuntu0.3_amd64.deb ...
+Unpacking libnghttp2-14:amd64 (1.68.0-2ubuntu0.3) ...
+Selecting previously unselected package libpsl5t64:amd64.
+Preparing to unpack .../14-libpsl5t64_0.21.2-1.1build2_amd64.deb ...
+Unpacking libpsl5t64:amd64 (0.21.2-1.1build2) ...
+Selecting previously unselected package libbrotli1:amd64.
+Preparing to unpack .../15-libbrotli1_1.2.0-3ubuntu0.1_amd64.deb ...
+Unpacking libbrotli1:amd64 (1.2.0-3ubuntu0.1) ...
+Selecting previously unselected package libsasl2-modules-db:amd64.
+Preparing to unpack .../16-libsasl2-modules-db_2.1.28+dfsg1-9ubuntu3.1_amd64.deb ...
+Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Selecting previously unselected package libsasl2-2:amd64.
+Preparing to unpack .../17-libsasl2-2_2.1.28+dfsg1-9ubuntu3.1_amd64.deb ...
+Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Selecting previously unselected package libldap-common.
+Preparing to unpack .../18-libldap-common_2.6.13+dfsg-0ubuntu0.26.04.1_all.deb ...
+Unpacking libldap-common (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Selecting previously unselected package libldap2:amd64.
+Preparing to unpack .../19-libldap2_2.6.13+dfsg-0ubuntu0.26.04.1_amd64.deb ...
+Unpacking libldap2:amd64 (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Selecting previously unselected package librtmp1:amd64.
+Preparing to unpack .../20-librtmp1_2.4+20151223.gitfa8646d.1-3_amd64.deb ...
+Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-3) ...
+Selecting previously unselected package libssh2-1t64:amd64.
+Preparing to unpack .../21-libssh2-1t64_1.11.1-1ubuntu0.26.04.4_amd64.deb ...
+Unpacking libssh2-1t64:amd64 (1.11.1-1ubuntu0.26.04.4) ...
+Selecting previously unselected package libcurl4t64:amd64.
+Preparing to unpack .../22-libcurl4t64_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../23-curl_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking curl (8.18.0-1ubuntu2.9) ...
+Setting up libkeyutils1:amd64 (1.6.3-6ubuntu3) ...
+Setting up libbrotli1:amd64 (1.2.0-3ubuntu0.1) ...
+Setting up libnghttp2-14:amd64 (1.68.0-2ubuntu0.3) ...
+Setting up libldap-common (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Setting up libkrb5support0:amd64 (1.22.1-2ubuntu4.3) ...
+Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Setting up libnettle8t64:amd64 (3.10.2-1) ...
+Setting up libunistring5:amd64 (1.3-2build1) ...
+Setting up libk5crypto3:amd64 (1.22.1-2ubuntu4.3) ...
+Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Setting up libffi8:amd64 (3.5.2-4) ...
+Setting up libhogweed6t64:amd64 (3.10.2-1) ...
+Setting up libtasn1-6:amd64 (4.21.0-2) ...
+Setting up libkrb5-3:amd64 (1.22.1-2ubuntu4.3) ...
+Setting up libssh2-1t64:amd64 (1.11.1-1ubuntu0.26.04.4) ...
+Setting up libldap2:amd64 (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Setting up libidn2-0:amd64 (2.3.8-4build1) ...
+Setting up libp11-kit0:amd64 (0.26.2-2) ...
+Setting up libgssapi-krb5-2:amd64 (1.22.1-2ubuntu4.3) ...
+Setting up libgnutls30t64:amd64 (3.8.12-2ubuntu1.1) ...
+Setting up libpsl5t64:amd64 (0.21.2-1.1build2) ...
+Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-3) ...
+Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Setting up curl (8.18.0-1ubuntu2.9) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+--> 6752ac2fa8f5
+[2/2] STEP 4/9: COPY --from=build /app .
+--> cfd5c6c1cefe
+[2/2] STEP 5/9: ENV ASPNETCORE_URLS=http://+:8080     ASPNETCORE_ENVIRONMENT=Production     DOTNET_EnableDiagnostics=0
+--> bcef5af2a1e4
+[2/2] STEP 6/9: EXPOSE 8080
+--> d10945083b15
+[2/2] STEP 7/9: USER $APP_UID
+--> bb15de1fd0e8
+[2/2] STEP 8/9: HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=8 CMD curl -fsS http://127.0.0.1:8080/health/ready || exit 1
+--> c1f11b361908
+[2/2] STEP 9/9: ENTRYPOINT ["dotnet", "MyBlazorPlayground.Web.dll"]
+[2/2] COMMIT localhost/myblazorplayground-web:latest
+--> 7bcb027beecb
+Successfully tagged localhost/myblazorplayground-web:latest
+7bcb027beecb43c7d3baf07ff8008659a203fa2610943463128f4b3d219eb123
+[instance] creating postgres and web
+fda6bb52a947d319e62b6627435dbd5e565e8589beeb9a865efc28ae90788680
+91f1d25aadc565c2ea5323ae9988111e6e557bc3a7b8c651ba6b9a3e69219499
+myblazorplayground_postgres_1
+fb54ab92fcaa7f799d6a5ab0a91c6946ce22396fe379595199f056727aec7fa4
+myblazorplayground_web_1
+[instance] waiting for http://127.0.0.1:8090/health/ready
+[instance] opening a quick tunnel to http://127.0.0.1:8090
+
+  my blazor playground is up.
+
+  Public URL:  https://cms-arg-decisions-movies.trycloudflare.com
+  Local URL:   http://127.0.0.1:8090
+
+
+  The quick tunnel URL changes when the tunnel restarts. '/home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh url' prints the current one.
+
+https://cms-arg-decisions-movies.trycloudflare.com
+
+real	2m7.839s
+user	0m34.516s
+sys	0m10.082s
+kushal@virginia:~/src/dotnet/myblazorplayground$ exit
+logout
+Connection to virginia closed.
+kushal@fedora:~/src/dotnet/myblazorplayground$ 
