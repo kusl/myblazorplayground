@@ -1,12 +1,12 @@
 ===============================================================================
 PROJECT EXPORT
-Generated (UTC): 2026-12-21 00:22:44
+Generated (UTC): 2026-12-21 00:37:45
 Project Path:    /home/kushal/src/dotnet/myblazorplayground
-Git Commit:      5e030050aa78ed367fbfcf486ddce0dd6594c72e
+Git Commit:      f970387dde2f354bef5844151eb31afc185981e3
 Git Branch:      main
 Git Dirty:       no
 .NET SDK:        11.0.100
-Files Exported:  397
+Files Exported:  398
 ===============================================================================
 
 DIRECTORY STRUCTURE (exported files only):
@@ -55,6 +55,7 @@ DIRECTORY STRUCTURE (exported files only):
                 0007-details.md
                 0008-local-storage.md
                 0009-realtime-delivery.md
+                0010-history-and-monthly-amounts.md
             toys/
                 0004-message-ids-and-reconciliation.md
                 0005-local-history.md
@@ -840,10 +841,10 @@ MODIFIED: 2026-11-19 10:12:55 (UTC)
 
 ================================================================================
 FILE:     README.md
-SIZE:     5.47 KB (5597 bytes)
+SIZE:     5.56 KB (5691 bytes)
 LINES:    68
-SHA256:   ffb0f7c57f802ce088b1afd7808bcfee61b932a12102fd24ac4b65c1c7f892fc
-MODIFIED: 2026-12-21 00:02:16 (UTC)
+SHA256:   4c7bab7ab3912c50e59c74dedc40ae20e52ee44ab6e22df46bb453e08ccdaa76
+MODIFIED: 2026-12-21 00:31:48 (UTC)
 ================================================================================
 
 # my blazor playground
@@ -851,7 +852,7 @@ MODIFIED: 2026-12-21 00:02:16 (UTC)
 A project tracker for small self-organizing teams, a shared house hunting notebook, and a handful of shared toys, in one Blazor app over PostgreSQL. It lives behind a Cloudflare quick tunnel on the same box as MyRestaurant.
 
 - **Work** (`/work`, needs an account): projects with members and editors, a ranked backlog, sprints, a board, stories, tasks, bugs and epics, Markdown descriptions and comments with pasted screenshots and attachments stored in PostgreSQL, and a change history per item. Mobile first.
-- **Homes** (`/homes`, no account): paste links from Zillow, Redfin, Realtor.com or anywhere, fill in details together, comment. Everything is stored in PostgreSQL and in each browser, which sync with each other (from nest).
+- **Homes** (`/homes`, no account): paste links from Zillow, Redfin, Realtor.com or anywhere, fill in details together (amounts per month, as Redfin shows them), comment, and see every earlier value in each home's history. Everything is stored in PostgreSQL and in each browser, which sync with each other (from nest).
 - **Toys** (no account): board, postcard, canvas, slots, latency test and reader, shared live (from chaos). Everything they produce is stored in PostgreSQL and survives restarts.
 - **Accounts**: user name and password, with optional two-step sign in through any authenticator app (TOTP) and one-time recovery codes. No passkeys, because quick tunnel addresses change.
 - **Roles**: the first administrator is created at `/setup` with a one-time code from the server log. Anyone can edit; only project editors (or home editors) and administrators can delete, deletions go to a trash, only administrators delete for good, and all of it is in the audit log.
@@ -1324,10 +1325,10 @@ Status: accepted
 
 ================================================================================
 FILE:     docs/adr/README.md
-SIZE:     1.52 KB (1555 bytes)
+SIZE:     1.55 KB (1589 bytes)
 LINES:    22
-SHA256:   fcd8cac894b6cb06d378e2ea223f3df71e1b8b632c2c878ecf56052338a3a715
-MODIFIED: 2026-11-24 20:52:18 (UTC)
+SHA256:   3c5f7ce99c18a8ade7b6804fc60e8914a0178a4f7918f5d39cbdc7faf993cf7f
+MODIFIED: 2026-12-21 00:31:48 (UTC)
 ================================================================================
 
 # Architecture decision records
@@ -1351,7 +1352,7 @@ MODIFIED: 2026-11-24 20:52:18 (UTC)
 | [0015](0015-toys-in-postgresql.md) | The toys keep everything in PostgreSQL |
 | [0016](0016-styles.md) | Shared styles stay generic, feature styles stay isolated |
 
-Carried over from chaos (`toys/`) and nest (`homes/`), still describing how those features work: message ids, local history, canvas, realtime delivery, slots, latency, server clock, message details, postcards, reading; entries and handshake, listing identity, links and keys, details, local storage, realtime delivery.
+Carried over from chaos (`toys/`) and nest (`homes/`), still describing how those features work: message ids, local history, canvas, realtime delivery, slots, latency, server clock, message details, postcards, reading; entries and handshake, listing identity, links and keys, details, local storage, realtime delivery, edit history and monthly amounts.
 
 
 ================================================================================
@@ -1429,10 +1430,10 @@ Status: accepted
 
 ================================================================================
 FILE:     docs/adr/homes/0007-details.md
-SIZE:     1.13 KB (1162 bytes)
-LINES:    20
-SHA256:   3db3c66557268745d4b6ff3ba48d526b230ceac93b9eeb31786dac74d8e89c95
-MODIFIED: 2026-11-19 10:56:00 (UTC)
+SIZE:     1.40 KB (1438 bytes)
+LINES:    21
+SHA256:   759804f121a2fb1242e6aacd4268b5bac50cdb8be0d2b4693dd4caad41ae5c45
+MODIFIED: 2026-12-21 00:31:48 (UTC)
 ================================================================================
 
 # 0007 Details fields and their normal form
@@ -1441,7 +1442,7 @@ Status: accepted
 
 | Field | Normal form |
 | --- | --- |
-| Price, HOA per month, taxes per year | Whole dollars. `$`, commas, spaces, `_` ignored. `450k`, `1.25m` accepted. At most 11 digits. |
+| Price, HOA, property taxes and home insurance per month | Whole dollars. `$`, commas, spaces, `_` ignored. `450k`, `1.25m` accepted. At most 11 digits. |
 | Bedrooms | 0–99 |
 | Bathrooms | 0–99 with up to two decimals, trailing zeros dropped |
 | Square feet | 1–10,000,000 |
@@ -1453,7 +1454,8 @@ Status: accepted
 
 - The browser validates before sending and shows the reason next to the field. The server applies the same rules and refuses an entry with any invalid value. `tests/fixtures/fields.json` pins both.
 - Only changed fields are sent, except the address group (ADR 0005).
-- Values are self-reported and unverified. There is no history editing.
+- Values are self-reported and unverified. Nothing is edited in place: every change is a new entry, and the page lists them all under History (ADR 0010).
+- Recurring amounts are per month, as Redfin shows them. `taxes` (per year) is no longer offered but is still accepted and read as `tax`, rounded to whole dollars (ADR 0010).
 - Comments: up to 4,000 UTF-16 code units, cut on grapheme boundaries, three or more blank lines collapsed, emoji kept.
 
 
@@ -1498,6 +1500,24 @@ Status: accepted
 - Subscribing enqueues the snapshot under the same lock as updates, so nothing is missed or duplicated.
 - Deltas carry `version` and `previous`; a gap triggers a fresh `Join`. `apply` does not wait for fetching and offering, so the outbox never stalls on them.
 - The browser pings every 25 s and rejoins when the server says it was dropped, and after every reconnect.
+
+
+================================================================================
+FILE:     docs/adr/homes/0010-history-and-monthly-amounts.md
+SIZE:     1.12 KB (1147 bytes)
+LINES:    8
+SHA256:   8b4ab655f5fddbe95d7e766f8a808ffc91ef56150476b81d67044f953e6ed3fa
+MODIFIED: 2026-12-21 00:31:48 (UTC)
+================================================================================
+
+# 0010 Edit history and monthly amounts
+
+Status: accepted
+
+- Every saved detail is its own immutable `fact` entry in `nest_entry` (ADR 0007), so an old price is never lost. The home page shows them under History, below the comments, newest first: one item per entry with its time and each field it changed, as "set to", "old → new" or "cleared (was …)". An entry that changes nothing is left out.
+- History is computed when a home is resolved, the same way in C# (`ListingIndex`, for the prerender) and JavaScript (`merge.js`). `tests/fixtures/nest/listings.json` pins both.
+- Property taxes and home insurance are entered per month (`tax`, `insurance`), next to HOA per month, because Redfin shows them that way and multiplying by hand is error prone.
+- Old `taxes` (per year) entries are not rewritten: browsers hold copies of every entry and the database rows must keep matching them. Instead `taxes` is a replaced field: never shown in the form, still valid in entries, and read as `tax` = yearly ÷ 12, rounded half up to whole dollars. The newest of either wins. History shows the yearly amount that was entered next to the monthly one.
 
 
 ================================================================================
@@ -22539,10 +22559,10 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/Components/Pages/ListingPage.razor
-SIZE:     6.89 KB (7055 bytes)
-LINES:    154
-SHA256:   0519c8375c47e079515f1cd2f66fb1d59bc5f54309bb3c4e83dc9619e715e87a
-MODIFIED: 2026-11-19 10:30:36 (UTC)
+SIZE:     7.87 KB (8060 bytes)
+LINES:    174
+SHA256:   33ddf6df313b5853f5b33991b7fdf96ef8cd9cf8228480ae9d346cb1b3f92113
+MODIFIED: 2026-12-21 00:28:46 (UTC)
 ================================================================================
 
 @page "/homes/{Provider}/{Token}"
@@ -22600,7 +22620,7 @@ else
                 <summary>Edit details</summary>
                 <p id="facts-suggestion" class="suggestion" hidden></p>
                 <form id="facts-form" class="facts-form" autocomplete="off" novalidate>
-                    @foreach (var field in ListingFields.All)
+                    @foreach (var field in ListingFields.Editable)
                     {
                         <FieldInput FieldKey="@field.Key" Prefix="fact" Value="@_fields.GetValueOrDefault(field.Key)" />
                     }
@@ -22609,7 +22629,7 @@ else
                         <p id="facts-status" class="status" role="status"></p>
                     </div>
                 </form>
-                <p class="hint">Only what you change is sent. The newest value of each detail wins, and the one before it is shown next to it.</p>
+                <p class="hint">Only what you change is sent. Amounts are per month, as Redfin shows them. The newest value of each detail wins, and every earlier value stays in the history below.</p>
             </details>
         </section>
 
@@ -22633,6 +22653,26 @@ else
                     <button type="submit" disabled>Send</button>
                 </div>
             </form>
+        </section>
+
+        <section aria-labelledby="history-title">
+            <h2 id="history-title">History</h2>
+            <p class="hint">Every change to the details, newest first. Nothing is overwritten.</p>
+            <ol id="listing-history" class="history">
+                @foreach (var change in _listing?.Changes ?? [])
+                {
+                    <li class="change" data-id="@change.Id">
+                        <time datetime="@EntryTime.Iso(change.Id)">@EntryTime.Label(change.Id)</time>
+                        <ul>
+                            @foreach (var field in change.Fields)
+                            {
+                                <li>@ListingFields.ChangeText(field)</li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ol>
+            <p id="history-empty" class="empty" hidden="@(_listing?.Changes.Count > 0)">No changes yet.</p>
         </section>
 
         <section aria-labelledby="keys-title">
@@ -22703,10 +22743,10 @@ else
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/Components/Pages/ListingPage.razor.css
-SIZE:     4.64 KB (4751 bytes)
-LINES:    301
-SHA256:   71c1fe0ba9b645f4d26ab35568e95322a8587ea80a354b06837734c860c15369
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     5.14 KB (5268 bytes)
+LINES:    329
+SHA256:   701e2689e9c3afbb1855187f000d93629931da209ff3034124b3ed54fb6daee7
+MODIFIED: 2026-12-21 00:28:46 (UTC)
 ================================================================================
 
 .crumbs {
@@ -22978,6 +23018,34 @@ section ::deep .facts .was {
     margin-inline-start: auto;
 }
 
+.history {
+    display: grid;
+    gap: .5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.history ::deep .change {
+    padding-inline-start: .75rem;
+    border-inline-start: 3px solid var(--line);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3rem;
+}
+
+.history ::deep time {
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+.history ::deep ul {
+    margin: .1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
 .keys {
     display: flex;
     flex-wrap: wrap;
@@ -23014,14 +23082,14 @@ section ::deep .facts .was {
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/Components/Pages/ListingPage.razor.js
-SIZE:     15.94 KB (16320 bytes)
-LINES:    442
-SHA256:   4cd9633064962f69833be32a58b2e902a8d99462d0e09418c321ba5bfbcfb087
-MODIFIED: 2026-11-24 20:49:37 (UTC)
+SIZE:     17.08 KB (17491 bytes)
+LINES:    472
+SHA256:   9466c3c4be5ac0101a4c5ab3981aa2843e037c9a39aac81316ce49d43fb1ffc5
+MODIFIED: 2026-12-21 00:29:01 (UTC)
 ================================================================================
 
 import { compareKeys, guessAddress, keyLabel, keyUrl, parseLink, providerLabel, providerOf } from '../../js/keys.js';
-import { ADDRESS_FIELDS, FIELDS, changedFields, displayValue, placeOf, summaryOf } from '../../js/fields.js';
+import { ADDRESS_FIELDS, FIELDS, changeText, changedFields, displayValue, placeOf, summaryOf } from '../../js/fields.js';
 import { findListing } from '../../js/merge.js';
 import { readDraft, writeDraft } from '../../js/store.js';
 import { showStatus } from '../../js/status.js';
@@ -23093,6 +23161,8 @@ class ListingView {
         this.commentText = this.find('comment-text');
         this.commentCount = this.find('comment-count');
         this.commentStatus = this.find('comment-status');
+        this.history = this.find('listing-history');
+        this.historyEmpty = this.find('history-empty');
         this.keys = this.find('listing-keys');
         this.listing = null;
         this.shown = new Map();
@@ -23164,6 +23234,7 @@ class ListingView {
         this.renderFacts(listing);
         this.renderForm(listing);
         this.renderComments(listing);
+        this.renderHistory(listing);
         this.renderKeys(listing);
     }
 
@@ -23320,6 +23391,33 @@ class ListingView {
             if (announcer) {
                 announcer.textContent = `New comment: ${arrived.at(-1).text.slice(0, 140)}`;
             }
+        }
+    }
+
+    renderHistory(listing) {
+        if (!this.history) {
+            return;
+        }
+        const fragment = this.doc.createDocumentFragment();
+        for (const change of listing.changes) {
+            const item = this.doc.createElement('li');
+            item.className = 'change';
+            item.dataset.id = change.id;
+            const time = this.doc.createElement('time');
+            time.dateTime = isoOf(change.id);
+            time.textContent = timeLabel(change.id, this.format);
+            const list = this.doc.createElement('ul');
+            for (const field of change.fields) {
+                const line = this.doc.createElement('li');
+                line.textContent = changeText(field);
+                list.append(line);
+            }
+            item.append(time, list);
+            fragment.append(item);
+        }
+        this.history.replaceChildren(fragment);
+        if (this.historyEmpty) {
+            this.historyEmpty.hidden = listing.changes.length > 0;
         }
     }
 
@@ -29130,15 +29228,19 @@ internal interface INestSubscriber
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/Nest/Listing.cs
-SIZE:     0.65 KB (665 bytes)
-LINES:    20
-SHA256:   4f92d33c595e5ef1c87539908d2aec32aac79dd5d5ffec5454a4d3c4e29e837e
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     0.88 KB (896 bytes)
+LINES:    25
+SHA256:   56b4e88959e7437859dc96c2f6c304822f2d450a9e7c9f577dd9c608f8bea00c
+MODIFIED: 2026-12-21 00:28:37 (UTC)
 ================================================================================
 
 namespace MyBlazorPlayground.Web.Nest;
 
 internal sealed record ListingSource(string Key, string Provider, string Url, Guid Id);
+
+internal sealed record FieldChange(string Key, string Before, string After, FieldValue? Entered = null);
+
+internal sealed record ListingChange(Guid Id, IReadOnlyList<FieldChange> Fields);
 
 internal sealed record Listing(
     string Key,
@@ -29146,6 +29248,7 @@ internal sealed record Listing(
     IReadOnlyList<ListingSource> Links,
     IReadOnlyDictionary<string, string> Fields,
     IReadOnlyList<Entry> Comments,
+    IReadOnlyList<ListingChange> Changes,
     IReadOnlyList<Guid> Ids,
     Guid Updated,
     string Title)
@@ -29160,10 +29263,10 @@ internal sealed record Listing(
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/Nest/ListingFields.cs
-SIZE:     10.26 KB (10506 bytes)
-LINES:    319
-SHA256:   c30bcbf062be754822813f272ef1876d3b4e1f8f442f7ea1b636779103edad79
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     12.04 KB (12328 bytes)
+LINES:    356
+SHA256:   23de7c9dfad329ae31f59a111a1540d9c126d264656b4590313ce22ce2925bdf
+MODIFIED: 2026-12-21 00:28:37 (UTC)
 ================================================================================
 
 using System.Globalization;
@@ -29184,7 +29287,7 @@ internal enum FieldKind
     Text,
 }
 
-internal sealed record ListingField(string Key, string Label, FieldKind Kind, int MaxLength = 64, long Min = 0, long Max = 0, IReadOnlyList<string>? Options = null, string? Hint = null);
+internal sealed record ListingField(string Key, string Label, FieldKind Kind, int MaxLength = 64, long Min = 0, long Max = 0, IReadOnlyList<string>? Options = null, string? Hint = null, string? ReplacedBy = null, int Divisor = 1);
 
 internal static partial class ListingFields
 {
@@ -29199,6 +29302,8 @@ internal static partial class ListingFields
     public const string City = "city";
     public const string State = "state";
     public const string Zip = "zip";
+    public const string Tax = "tax";
+    public const string YearlyTaxes = "taxes";
 
     public static IReadOnlyList<string> StatusOptions { get; } = ["For sale", "Coming soon", "Pending", "Sold", "For rent", "Off market"];
 
@@ -29217,7 +29322,9 @@ internal static partial class ListingFields
         new("lot", "Lot size", FieldKind.Text, 40, Hint: "0.25 acres"),
         new(Year, "Year built", FieldKind.Integer, Min: 1600, Max: 2100),
         new("hoa", "HOA per month", FieldKind.Money),
-        new("taxes", "Taxes per year", FieldKind.Money),
+        new(Tax, "Property taxes per month", FieldKind.Money, Hint: "510"),
+        new("insurance", "Home insurance per month", FieldKind.Money, Hint: "188"),
+        new(YearlyTaxes, "Taxes per year", FieldKind.Money, ReplacedBy: Tax, Divisor: 12),
         new("parking", "Parking", FieldKind.Text, 60),
         new("heating", "Heating and cooling", FieldKind.Text, 60),
         new("mls", "MLS number", FieldKind.Text, 40),
@@ -29228,6 +29335,8 @@ internal static partial class ListingFields
         new(Zip, "ZIP code", FieldKind.Zip),
     ];
 
+    public static IReadOnlyList<ListingField> Editable { get; } = [.. All.Where(field => field.ReplacedBy is null)];
+
     private static readonly Dictionary<string, int> Order = All
         .Select((field, index) => (field.Key, index))
         .ToDictionary(pair => pair.Key, pair => pair.index, StringComparer.Ordinal);
@@ -29236,6 +29345,31 @@ internal static partial class ListingFields
         key is not null && Order.TryGetValue(key, out var index) ? All[index] : null;
 
     public static int OrderOf(string key) => Order.TryGetValue(key, out var index) ? index : -1;
+
+    public static FieldValue Current(FieldValue field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        if (Find(field.Key) is not { ReplacedBy: { } key } legacy)
+        {
+            return field;
+        }
+
+        return new FieldValue(key, field.Value.Length == 0 ? "" : Divide(field.Value, legacy.Divisor));
+    }
+
+    public static string ChangeText(FieldChange change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var label = Find(change.Key)?.Label ?? change.Key;
+        var text = change.Before.Length == 0
+            ? string.Concat(label, " set to ", Display(change.Key, change.After))
+            : change.After.Length == 0
+                ? string.Concat(label, " cleared (was ", Display(change.Key, change.Before), ")")
+                : string.Concat(label, " ", Display(change.Key, change.Before), " → ", Display(change.Key, change.After));
+        return change.Entered is { Value.Length: > 0 } entered
+            ? string.Concat(text, " (entered as ", Find(entered.Key)?.Label ?? entered.Key, " ", Display(entered.Key, entered.Value), ")")
+            : text;
+    }
 
     public static string CleanText(string? input, int max)
     {
@@ -29448,6 +29582,12 @@ internal static partial class ListingFields
         return match.Success ? match.Groups[1].Value : null;
     }
 
+    private static string Divide(string digits, int divisor)
+    {
+        var number = long.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
+        return ((number + (divisor / 2)) / divisor).ToString(CultureInfo.InvariantCulture);
+    }
+
     private static string Grouped(string digits)
     {
         if (!long.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
@@ -29489,10 +29629,10 @@ internal static partial class ListingFields
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/Nest/ListingIndex.cs
-SIZE:     4.51 KB (4620 bytes)
-LINES:    148
-SHA256:   27dc9db47286c008fda25734e217808a3e7bc87e3ae5eb8276bb4b864ca5681a
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     5.32 KB (5445 bytes)
+LINES:    167
+SHA256:   0ccc42d0a556c37108660a5a7326e70c11dfd38f0cc708bb2913e5b18d400bb5
+MODIFIED: 2026-12-21 00:28:37 (UTC)
 ================================================================================
 
 namespace MyBlazorPlayground.Web.Nest;
@@ -29554,6 +29694,7 @@ internal static class ListingIndex
         var links = new Dictionary<string, ListingSource>(StringComparer.Ordinal);
         var fields = new Dictionary<string, string>(StringComparer.Ordinal);
         var comments = new List<Entry>();
+        var changes = new List<ListingChange>();
         foreach (var entry in sorted)
         {
             keys.UnionWith(entry.Keys);
@@ -29563,9 +29704,9 @@ internal static class ListingIndex
                     links[parsed.Key] = new ListingSource(parsed.Key, parsed.Provider, entry.Url!, entry.Id);
                     break;
                 case EntryKinds.Fact when entry.Fields is { } values:
-                    foreach (var field in values)
+                    if (Apply(fields, values) is { Count: > 0 } changed)
                     {
-                        fields[field.Key] = field.Value;
+                        changes.Add(new ListingChange(entry.Id, changed));
                     }
 
                     break;
@@ -29599,9 +29740,27 @@ internal static class ListingIndex
             links.Values.OrderBy(link => link.Key, ListingKey.Comparer).ToArray(),
             fields,
             comments,
+            changes.AsEnumerable().Reverse().ToArray(),
             sorted.Select(entry => entry.Id).ToArray(),
             sorted[^1].Id,
             title);
+    }
+
+    private static List<FieldChange> Apply(Dictionary<string, string> fields, IReadOnlyList<FieldValue> values)
+    {
+        var changed = new List<FieldChange>(values.Count);
+        foreach (var field in values)
+        {
+            var current = ListingFields.Current(field);
+            var before = fields.GetValueOrDefault(current.Key, "");
+            fields[current.Key] = current.Value;
+            if (!string.Equals(before, current.Value, StringComparison.Ordinal))
+            {
+                changed.Add(new FieldChange(current.Key, before, current.Value, ReferenceEquals(current, field) ? null : field));
+            }
+        }
+
+        return changed;
     }
 
     private static string Root(Dictionary<string, string> parents, string key)
@@ -32594,10 +32753,10 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/wwwroot/js/fields.js
-SIZE:     8.27 KB (8466 bytes)
-LINES:    255
-SHA256:   55a3f3023eba143ccbd7d3ab520b35e3770f5f553888a06fc64b7c77f40a559a
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     9.47 KB (9700 bytes)
+LINES:    281
+SHA256:   6c6b2ee927071906a4efe07d8618a1a2fbdd8288cd8f41271e0792203708a95c
+MODIFIED: 2026-12-21 00:29:01 (UTC)
 ================================================================================
 
 import { lowerAscii } from './keys.js';
@@ -32615,7 +32774,8 @@ export const FIELDS = Object.freeze([
     { key: 'lot', label: 'Lot size', kind: 'text', max: 40, hint: '0.25 acres' },
     { key: 'year', label: 'Year built', kind: 'int', min: 1600, max: 2100 },
     { key: 'hoa', label: 'HOA per month', kind: 'money' },
-    { key: 'taxes', label: 'Taxes per year', kind: 'money' },
+    { key: 'tax', label: 'Property taxes per month', kind: 'money', hint: '510' },
+    { key: 'insurance', label: 'Home insurance per month', kind: 'money', hint: '188' },
     { key: 'parking', label: 'Parking', kind: 'text', max: 60 },
     { key: 'heating', label: 'Heating and cooling', kind: 'text', max: 60 },
     { key: 'mls', label: 'MLS number', kind: 'text', max: 40 },
@@ -32626,9 +32786,13 @@ export const FIELDS = Object.freeze([
     { key: 'zip', label: 'ZIP code', kind: 'zip' },
 ]);
 
+export const LEGACY_FIELDS = Object.freeze([
+    { key: 'taxes', label: 'Taxes per year', kind: 'money', replacedBy: 'tax', divisor: 12 },
+]);
+
 export const ADDRESS_FIELDS = Object.freeze(['street', 'unit', 'city', 'state', 'zip']);
 
-const BY_KEY = new Map(FIELDS.map(field => [field.key, field]));
+const BY_KEY = new Map([...FIELDS, ...LEGACY_FIELDS].map(field => [field.key, field]));
 const ORDER = new Map(FIELDS.map((field, index) => [field.key, index]));
 
 const ERRORS = Object.freeze({
@@ -32794,6 +32958,27 @@ export function displayValue(key, value) {
         default:
             return value;
     }
+}
+
+export function currentField(field) {
+    const legacy = fieldOf(field.key);
+    if (!legacy?.replacedBy) {
+        return field;
+    }
+    const value = field.value === '' ? '' : String(Math.floor((Number(field.value) + Math.floor(legacy.divisor / 2)) / legacy.divisor));
+    return { key: legacy.replacedBy, value };
+}
+
+export function changeText(change) {
+    const label = fieldOf(change.key)?.label ?? change.key;
+    const text = change.before === ''
+        ? `${label} set to ${displayValue(change.key, change.after)}`
+        : change.after === ''
+            ? `${label} cleared (was ${displayValue(change.key, change.before)})`
+            : `${label} ${displayValue(change.key, change.before)} → ${displayValue(change.key, change.after)}`;
+    return change.entered?.value
+        ? `${text} (entered as ${fieldOf(change.entered.key)?.label ?? change.entered.key} ${displayValue(change.entered.key, change.entered.value)})`
+        : text;
 }
 
 export function summaryOf(fields) {
@@ -33219,14 +33404,14 @@ export function guessAddress(url) {
 
 ================================================================================
 FILE:     src/MyBlazorPlayground.Web/wwwroot/js/merge.js
-SIZE:     4.18 KB (4285 bytes)
-LINES:    143
-SHA256:   03f26643fe6b6230ff9feef1b0d247d57bfcc000a4dffa35225ac533ee55d0ae
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     4.72 KB (4833 bytes)
+LINES:    154
+SHA256:   2a5619e6db19930626c63f79ce07529f8a30e972886b5170247115e7d75abc85
+MODIFIED: 2026-12-21 00:29:01 (UTC)
 ================================================================================
 
 import { compareKeys, keyLabel, parseLink } from './keys.js';
-import { placeOf, streetOf } from './fields.js';
+import { currentField, placeOf, streetOf } from './fields.js';
 
 export function newestFirst(a, b) {
     return a.id === b.id ? 0 : a.id < b.id ? 1 : -1;
@@ -33287,6 +33472,7 @@ export function resolve(entries) {
     const fields = {};
     const history = {};
     const comments = [];
+    const changes = [];
     for (const entry of sorted) {
         for (const key of entry.keys) {
             keys.add(key);
@@ -33297,9 +33483,18 @@ export function resolve(entries) {
                 links.set(parsed.key, { key: parsed.key, provider: parsed.provider, url: entry.url, id: entry.id });
             }
         } else if (entry.kind === 'fact' && Array.isArray(entry.fields)) {
-            for (const { key, value } of entry.fields) {
+            const changed = [];
+            for (const field of entry.fields) {
+                const { key, value } = currentField(field);
+                const before = fields[key] ?? '';
                 (history[key] ??= []).push({ value, id: entry.id });
                 fields[key] = value;
+                if (before !== value) {
+                    changed.push(key === field.key ? { key, before, after: value } : { key, before, after: value, entered: { key: field.key, value: field.value } });
+                }
+            }
+            if (changed.length > 0) {
+                changes.push({ id: entry.id, fields: changed });
             }
         } else if (entry.kind === 'comment') {
             comments.push(entry);
@@ -33318,6 +33513,7 @@ export function resolve(entries) {
         fields,
         history,
         comments,
+        changes: changes.reverse(),
         ids: sorted.map(entry => entry.id),
         created: sorted[0].id,
         updated: sorted.at(-1).id,
@@ -39061,10 +39257,10 @@ public sealed class ListingFieldsTests
 
 ================================================================================
 FILE:     tests/MyBlazorPlayground.Web.Tests/Nest/ListingIndexTests.cs
-SIZE:     2.07 KB (2123 bytes)
-LINES:    54
-SHA256:   a6f26c1d9760ffe76276cda3603b262c0af1a96f443aad9ae3479e13f631cf31
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     3.83 KB (3918 bytes)
+LINES:    94
+SHA256:   193d89d8eb01701b34dbffe6ff12af7d591dcbfed09d274a7c8ed791e83487d0
+MODIFIED: 2026-12-21 00:29:37 (UTC)
 ================================================================================
 
 using MyBlazorPlayground.Web.Nest;
@@ -39099,6 +39295,44 @@ public sealed class ListingIndexTests
     }
 
     [Fact]
+    public void KeepsEveryPriceAndReadsYearlyTaxesAsMonthly()
+    {
+        var home = ListingIndex.Build(Fixtures.ListingEntries())[0];
+        Assert.Equal("269000", home.Fields["price"]);
+        Assert.Equal("510", home.Fields["tax"]);
+        Assert.False(home.Fields.ContainsKey("taxes"));
+        Assert.Equal(
+            ["Price $320,000 → $269,000", "Home insurance per month set to $188"],
+            home.Changes[0].Fields.Select(ListingFields.ChangeText));
+        Assert.Equal(
+            "Property taxes per month set to $510 (entered as Taxes per year $6,120)",
+            ListingFields.ChangeText(home.Changes[1].Fields[1]));
+        Assert.Equal("Price cleared (was $450,000)", ListingFields.ChangeText(home.Changes[2].Fields[0]));
+    }
+
+    [Theory]
+    [InlineData("6120", "510")]
+    [InlineData("6126", "511")]
+    [InlineData("6125", "510")]
+    [InlineData("5", "0")]
+    [InlineData("6", "1")]
+    [InlineData("99999999999", "8333333333")]
+    [InlineData("", "")]
+    public void ConvertsYearlyTaxesToMonthly(string yearly, string monthly)
+    {
+        Assert.Equal(new FieldValue("tax", monthly), ListingFields.Current(new FieldValue("taxes", yearly)));
+    }
+
+    [Fact]
+    public void LeavesCurrentFieldsAlone()
+    {
+        var price = new FieldValue("price", "1");
+        Assert.Same(price, ListingFields.Current(price));
+        Assert.DoesNotContain(ListingFields.Editable, field => field.Key == "taxes");
+        Assert.Contains(ListingFields.Editable, field => field.Key == "tax");
+    }
+
+    [Fact]
     public void IgnoresEntriesWithoutKeys()
     {
         Assert.Empty(ListingIndex.Build([new Entry(Guid.CreateVersion7(), EntryKinds.Comment, [], Text: "lost")]));
@@ -39116,6 +39350,8 @@ public sealed class ListingIndexTests
             Assert.Equal(want.Links, have.Links.Select(link => link.Url));
             Assert.Equal(want.Fields.OrderBy(pair => pair.Key, StringComparer.Ordinal), have.Fields.OrderBy(pair => pair.Key, StringComparer.Ordinal));
             Assert.Equal(want.Comments, have.Comments.Select(comment => comment.Id.ToString("D")));
+            Assert.Equal(want.Changes.Select(change => change.Id), have.Changes.Select(change => change.Id.ToString("D")));
+            Assert.Equal(want.Changes.SelectMany(change => change.Fields), have.Changes.SelectMany(change => change.Fields));
             Assert.Equal(want.Updated, have.Updated.ToString("D"));
             Assert.Equal(want.Title, have.Title);
         }
@@ -39588,10 +39824,10 @@ public sealed class CommentTextTests
 
 ================================================================================
 FILE:     tests/MyBlazorPlayground.Web.Tests/Nest/TestSupport.cs
-SIZE:     2.71 KB (2773 bytes)
-LINES:    84
-SHA256:   2ef8d79d7deb8c63b51232e848f506918c76774b859a7daf7314f2d17ac2c698
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     2.80 KB (2868 bytes)
+LINES:    86
+SHA256:   2d65bc06998bbe8c75b1bdbca251e086d54bd9737afea9245300b11573a56f36
+MODIFIED: 2026-12-21 00:29:37 (UTC)
 ================================================================================
 
 using System.Text.Json;
@@ -39650,7 +39886,9 @@ internal sealed record AddressVector(string Street, string Unit, string Zip, str
 
 internal sealed record FieldVector(string Key, string Input, bool Ok, string? Value);
 
-internal sealed record ListingVector(string Key, string[] Keys, string[] Links, Dictionary<string, string> Fields, string[] Comments, string Updated, string Title);
+internal sealed record ListingVector(string Key, string[] Keys, string[] Links, Dictionary<string, string> Fields, string[] Comments, ChangeVector[] Changes, string Updated, string Title);
+
+internal sealed record ChangeVector(string Id, FieldChange[] Fields);
 
 internal sealed record ListingScenario(EntryWire[] Entries, ListingVector[] Listings);
 
@@ -39842,10 +40080,10 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
 
 ================================================================================
 FILE:     tests/fixtures/nest/fields.json
-SIZE:     3.87 KB (3960 bytes)
-LINES:    266
-SHA256:   e31f25ce9bf6686908824cd331486763f1a659a2fc13fc55692e2a54858db763
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     4.20 KB (4303 bytes)
+LINES:    290
+SHA256:   0de0436d62e86aa0753167d70d5c5e0a65aca38cb53d48e04e65d11d4ef639b1
+MODIFIED: 2026-12-21 00:29:21 (UTC)
 ================================================================================
 
 [
@@ -40108,6 +40346,30 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
     "value": "🚗 2-car garage"
   },
   {
+    "key": "tax",
+    "input": "$510",
+    "ok": true,
+    "value": "510"
+  },
+  {
+    "key": "tax",
+    "input": "510.25",
+    "ok": false,
+    "value": null
+  },
+  {
+    "key": "insurance",
+    "input": "188",
+    "ok": true,
+    "value": "188"
+  },
+  {
+    "key": "taxes",
+    "input": "6,120",
+    "ok": true,
+    "value": "6120"
+  },
+  {
     "key": "pool",
     "input": "yes",
     "ok": false,
@@ -40240,10 +40502,10 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
 
 ================================================================================
 FILE:     tests/fixtures/nest/listings.json
-SIZE:     3.34 KB (3422 bytes)
-LINES:    154
-SHA256:   66c6cbd4e7b678ef21f892c3a3bdb1720faf40530045b38451a5312fd8495c41
-MODIFIED: 2026-11-19 10:12:22 (UTC)
+SIZE:     6.06 KB (6202 bytes)
+LINES:    282
+SHA256:   379498bd263cfbba14aa869324f0ec60d9c5eada2e55959d00e85ce463f4ac35
+MODIFIED: 2026-12-21 00:29:17 (UTC)
 ================================================================================
 
 {
@@ -40357,6 +40619,44 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
         "zillow:29747113"
       ],
       "text": "Roof looks new 🏠"
+    },
+    {
+      "id": "0195000b-0000-7000-8000-00000000000b",
+      "kind": "fact",
+      "keys": [
+        "zillow:29747113"
+      ],
+      "fields": [
+        {
+          "key": "price",
+          "value": "320000"
+        },
+        {
+          "key": "taxes",
+          "value": "6120"
+        }
+      ]
+    },
+    {
+      "id": "0195000c-0000-7000-8000-00000000000c",
+      "kind": "fact",
+      "keys": [
+        "zillow:29747113"
+      ],
+      "fields": [
+        {
+          "key": "price",
+          "value": "269000"
+        },
+        {
+          "key": "tax",
+          "value": "510"
+        },
+        {
+          "key": "insurance",
+          "value": "188"
+        }
+      ]
     }
   ],
   "listings": [
@@ -40372,7 +40672,10 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
         "https://www.redfin.com/NY/Glen-Aubrey/2893-State-Route-26-13777/home/88990011"
       ],
       "fields": {
+        "price": "269000",
         "beds": "4",
+        "tax": "510",
+        "insurance": "188",
         "street": "2893 State Route 26",
         "zip": "13777"
       },
@@ -40380,8 +40683,94 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
         "01950004-0000-7000-8000-000000000004",
         "0195000a-0000-7000-8000-00000000000a"
       ],
-      "updated": "0195000a-0000-7000-8000-00000000000a",
-      "title": "2893 State Route 26"
+      "updated": "0195000c-0000-7000-8000-00000000000c",
+      "title": "2893 State Route 26",
+      "changes": [
+        {
+          "id": "0195000c-0000-7000-8000-00000000000c",
+          "fields": [
+            {
+              "key": "price",
+              "before": "320000",
+              "after": "269000"
+            },
+            {
+              "key": "insurance",
+              "before": "",
+              "after": "188"
+            }
+          ]
+        },
+        {
+          "id": "0195000b-0000-7000-8000-00000000000b",
+          "fields": [
+            {
+              "key": "price",
+              "before": "",
+              "after": "320000"
+            },
+            {
+              "key": "tax",
+              "before": "",
+              "after": "510",
+              "entered": {
+                "key": "taxes",
+                "value": "6120"
+              }
+            }
+          ]
+        },
+        {
+          "id": "01950009-0000-7000-8000-000000000009",
+          "fields": [
+            {
+              "key": "price",
+              "before": "450000",
+              "after": ""
+            }
+          ]
+        },
+        {
+          "id": "01950007-0000-7000-8000-000000000007",
+          "fields": [
+            {
+              "key": "beds",
+              "before": "3",
+              "after": "4"
+            }
+          ]
+        },
+        {
+          "id": "01950005-0000-7000-8000-000000000005",
+          "fields": [
+            {
+              "key": "street",
+              "before": "",
+              "after": "2893 State Route 26"
+            },
+            {
+              "key": "zip",
+              "before": "",
+              "after": "13777"
+            }
+          ]
+        },
+        {
+          "id": "01950002-0000-7000-8000-000000000002",
+          "fields": [
+            {
+              "key": "price",
+              "before": "",
+              "after": "450000"
+            },
+            {
+              "key": "beds",
+              "before": "",
+              "after": "3"
+            }
+          ]
+        }
+      ]
     },
     {
       "key": "url:c559c7f3a993a408",
@@ -40396,7 +40785,8 @@ MODIFIED: 2026-11-19 10:12:22 (UTC)
         "01950006-0000-7000-8000-000000000006"
       ],
       "updated": "01950008-0000-7000-8000-000000000008",
-      "title": "Link c559c7"
+      "title": "Link c559c7",
+      "changes": []
     }
   ]
 }
@@ -42037,17 +42427,19 @@ describe('ViewHost', () => {
 
 ================================================================================
 FILE:     tests/js/nest/fields.test.js
-SIZE:     3.04 KB (3115 bytes)
-LINES:    73
-SHA256:   a3db4e220f4116f4f663b155644587dbb69bbc8735daf2c3af682da57c08b096
-MODIFIED: 2026-11-19 10:37:40 (UTC)
+SIZE:     4.21 KB (4314 bytes)
+LINES:    93
+SHA256:   ccf2518b0b7f7b0c17806a0baab7b8bdeb2572575a129d3ffc54fe3e8dad06ac
+MODIFIED: 2026-12-21 00:29:41 (UTC)
 ================================================================================
 
 import { describe, expect, it } from 'vitest';
 import {
     FIELDS,
+    changeText,
     changedFields,
     cleanText,
+    currentField,
     displayValue,
     fieldOf,
     normalizeField,
@@ -42076,6 +42468,24 @@ describe('fields', () => {
     it('has unique keys', () => {
         expect(new Set(FIELDS.map(field => field.key)).size).toBe(FIELDS.length);
         expect(fieldOf('nope')).toBeNull();
+        expect(FIELDS.some(field => field.key === 'taxes')).toBe(false);
+        expect(fieldOf('taxes').replacedBy).toBe('tax');
+    });
+
+    it('reads yearly taxes as monthly', () => {
+        for (const [yearly, monthly] of [['6120', '510'], ['6126', '511'], ['6125', '510'], ['5', '0'], ['6', '1'], ['99999999999', '8333333333'], ['', '']]) {
+            expect(currentField({ key: 'taxes', value: yearly })).toEqual({ key: 'tax', value: monthly });
+        }
+        const price = { key: 'price', value: '1' };
+        expect(currentField(price)).toBe(price);
+    });
+
+    it('describes changes', () => {
+        expect(changeText({ key: 'price', before: '320000', after: '269000' })).toBe('Price $320,000 → $269,000');
+        expect(changeText({ key: 'insurance', before: '', after: '188' })).toBe('Home insurance per month set to $188');
+        expect(changeText({ key: 'price', before: '450000', after: '' })).toBe('Price cleared (was $450,000)');
+        expect(changeText({ key: 'tax', before: '', after: '510', entered: { key: 'taxes', value: '6120' } }))
+            .toBe('Property taxes per month set to $510 (entered as Taxes per year $6,120)');
     });
 
     it('cleans text', () => {
@@ -42288,10 +42698,10 @@ describe('guessAddress', () => {
 
 ================================================================================
 FILE:     tests/js/nest/merge.test.js
-SIZE:     2.67 KB (2737 bytes)
-LINES:    62
-SHA256:   bef70d63d69fa65b7024868151467a472bbf681b26176e8e00a68ca34b192ffe
-MODIFIED: 2026-11-19 10:37:40 (UTC)
+SIZE:     2.89 KB (2958 bytes)
+LINES:    65
+SHA256:   ca527afa6495813844e56ef4c511c1176f3d58a75190b899d18930ef41dbb092
+MODIFIED: 2026-12-21 00:29:37 (UTC)
 ================================================================================
 
 import { describe, expect, it } from 'vitest';
@@ -42307,6 +42717,7 @@ function shape(listing) {
         links: listing.links.map(link => link.url),
         fields: listing.fields,
         comments: listing.comments.map(comment => comment.id),
+        changes: listing.changes,
         updated: listing.updated,
         title: listing.title,
     };
@@ -42329,7 +42740,9 @@ describe('buildListings', () => {
         const [home] = buildListings(entries);
         expect(home.history.beds.map(item => item.value)).toEqual(['3', '4']);
         expect(home.mine).toBe(true);
-        expect(home.ids).toHaveLength(8);
+        expect(home.ids).toHaveLength(10);
+        expect(home.history.price.map(item => item.value)).toEqual(['450000', '', '320000', '269000']);
+        expect(home.history.tax.map(item => item.value)).toEqual(['510', '510']);
     });
 
     it('skips entries without keys', () => {
@@ -42874,9 +43287,9 @@ describe('enhance', () => {
 
 
 ===============================================================================
-EXPORT COMPLETED (UTC): 2026-12-21 00:22:49
-Total Files Exported:   397
-Total Source Size:      1.31 MB (1370569 bytes)
+EXPORT COMPLETED (UTC): 2026-12-21 00:37:50
+Total Files Exported:   398
+Total Source Size:      1.32 MB (1385906 bytes)
 Output File:            /home/kushal/src/dotnet/myblazorplayground/docs/llm/dump.txt
 ===============================================================================
-DUMP SHA256 (of all lines above this one): 21429316c6750849deed01a07f3358ec05904d740ae503a009fa5ae7240c6d9c
+DUMP SHA256 (of all lines above this one): 2ecbb09a09c89d0bbdfcf45a36ec3d32a6ca648a2398f5802beee0d9703caa28
