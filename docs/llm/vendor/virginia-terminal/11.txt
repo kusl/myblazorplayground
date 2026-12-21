@@ -1,2 +1,96 @@
 cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh schedule; time bash scripts/instance.sh status;
 
+kushal@fedora:~/src/dotnet/myblazorplayground$ ssh virginia
+Linux virginia 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 20 18:44:21 2026 from 100.105.139.82
+kushal@virginia:~$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh schedule; time bash scripts/instance.sh status;
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.014s
+user	0m0.011s
+sys	0m0.003s
+remote: Enumerating objects: 72, done.
+remote: Counting objects: 100% (72/72), done.
+remote: Compressing objects: 100% (34/34), done.
+remote: Total 55 (delta 26), reused 50 (delta 21), pack-reused 0 (from 0)
+Unpacking objects: 100% (55/55), 20.56 KiB | 113.00 KiB/s, done.
+From https://github.com/kusl/myblazorplayground
+   f9b04ba..96a7944  main       -> origin/main
+
+real	0m0.554s
+user	0m0.276s
+sys	0m0.052s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (local out of date)
+
+real	0m0.309s
+user	0m0.121s
+sys	0m0.022s
+On branch main
+Your branch is behind 'origin/main' by 6 commits, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+nothing to commit, working tree clean
+Updating f9b04ba..96a7944
+Fast-forward
+ README.md                                |    2 +-
+ docs/adr/0010-hosting.md                 |    5 +-
+ docs/llm/dump.txt                        |   73 +++++++----
+ docs/llm/vendor/claude/prompts/6.md      | 1099 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ docs/llm/vendor/terminal/17.txt          |  909 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/terminal/18.txt          |  909 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/llm/vendor/virginia-terminal/10.txt |  404 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ docs/llm/vendor/virginia-terminal/11.txt |    2 +
+ scripts/instance.sh                      |   26 +++-
+ scripts/lib.sh                           |    2 +-
+ 10 files changed, 3396 insertions(+), 35 deletions(-)
+ create mode 100644 docs/llm/vendor/terminal/17.txt
+ create mode 100644 docs/llm/vendor/terminal/18.txt
+ create mode 100644 docs/llm/vendor/virginia-terminal/11.txt
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+[instance] scheduled: after boot and at 04:30 daily. Runs: journalctl --user -u myblazorplayground-instance.service
+
+real	0m0.677s
+user	0m0.052s
+sys	0m0.031s
+CONTAINER ID  IMAGE                                    COMMAND     CREATED         STATUS                   PORTS                     NAMES
+102e5962f7ae  docker.io/library/postgres:18-alpine     postgres    14 minutes ago  Up 14 minutes (healthy)  127.0.0.1:5433->5432/tcp  myblazorplayground_postgres_1
+e5882fda8870  localhost/myblazorplayground-web:latest              14 minutes ago  Up 14 minutes            127.0.0.1:8090->8080/tcp  myblazorplayground_web_1
+CONTAINER ID  IMAGE                                    COMMAND               CREATED         STATUS         PORTS       NAMES
+6fb24b699d33  docker.io/cloudflare/cloudflared:latest  tunnel --no-autou...  13 minutes ago  Up 13 minutes              myblazorplayground-tunnel
+[instance] site: ready at http://127.0.0.1:8090
+[instance] tunnel: https://editorial-hint-travels-covers.trycloudflare.com (answering)
+NEXT                        LEFT LAST                         PASSED UNIT                              ACTIVATES                          
+Mon 2026-12-21 04:30:00 EST   9h Sun 2026-12-20 04:30:01 EST 14h ago myblazorplayground-instance.timer myblazorplayground-instance.service
+
+1 timers listed.
+
+real	0m1.491s
+user	0m0.665s
+sys	0m0.244s
+kushal@virginia:~/src/dotnet/myblazorplayground$ 
