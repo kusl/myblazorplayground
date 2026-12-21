@@ -53,7 +53,7 @@ else
                 <summary>Edit details</summary>
                 <p id="facts-suggestion" class="suggestion" hidden></p>
                 <form id="facts-form" class="facts-form" autocomplete="off" novalidate>
-                    @foreach (var field in ListingFields.All)
+                    @foreach (var field in ListingFields.Editable)
                     {
                         <FieldInput FieldKey="@field.Key" Prefix="fact" Value="@_fields.GetValueOrDefault(field.Key)" />
                     }
@@ -62,7 +62,7 @@ else
                         <p id="facts-status" class="status" role="status"></p>
                     </div>
                 </form>
-                <p class="hint">Only what you change is sent. The newest value of each detail wins, and the one before it is shown next to it.</p>
+                <p class="hint">Only what you change is sent. Amounts are per month, as Redfin shows them. The newest value of each detail wins, and every earlier value stays in the history below.</p>
             </details>
         </section>
 
@@ -86,6 +86,26 @@ else
                     <button type="submit" disabled>Send</button>
                 </div>
             </form>
+        </section>
+
+        <section aria-labelledby="history-title">
+            <h2 id="history-title">History</h2>
+            <p class="hint">Every change to the details, newest first. Nothing is overwritten.</p>
+            <ol id="listing-history" class="history">
+                @foreach (var change in _listing?.Changes ?? [])
+                {
+                    <li class="change" data-id="@change.Id">
+                        <time datetime="@EntryTime.Iso(change.Id)">@EntryTime.Label(change.Id)</time>
+                        <ul>
+                            @foreach (var field in change.Fields)
+                            {
+                                <li>@ListingFields.ChangeText(field)</li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ol>
+            <p id="history-empty" class="empty" hidden="@(_listing?.Changes.Count > 0)">No changes yet.</p>
         </section>
 
         <section aria-labelledby="keys-title">

@@ -57,6 +57,7 @@ internal static class ListingIndex
         var links = new Dictionary<string, ListingSource>(StringComparer.Ordinal);
         var fields = new Dictionary<string, string>(StringComparer.Ordinal);
         var comments = new List<Entry>();
+        var changes = new List<ListingChange>();
         foreach (var entry in sorted)
         {
             keys.UnionWith(entry.Keys);
@@ -66,9 +67,9 @@ internal static class ListingIndex
                     links[parsed.Key] = new ListingSource(parsed.Key, parsed.Provider, entry.Url!, entry.Id);
                     break;
                 case EntryKinds.Fact when entry.Fields is { } values:
-                    foreach (var field in values)
+                    if (Apply(fields, values) is { Count: > 0 } changed)
                     {
-                        fields[field.Key] = field.Value;
+                        changes.Add(new ListingChange(entry.Id, changed));
                     }
 
                     break;
@@ -102,9 +103,27 @@ internal static class ListingIndex
             links.Values.OrderBy(link => link.Key, ListingKey.Comparer).ToArray(),
             fields,
             comments,
+            changes.AsEnumerable().Reverse().ToArray(),
             sorted.Select(entry => entry.Id).ToArray(),
             sorted[^1].Id,
             title);
+    }
+
+    private static List<FieldChange> Apply(Dictionary<string, string> fields, IReadOnlyList<FieldValue> values)
+    {
+        var changed = new List<FieldChange>(values.Count);
+        foreach (var field in values)
+        {
+            var current = ListingFields.Current(field);
+            var before = fields.GetValueOrDefault(current.Key, "");
+            fields[current.Key] = current.Value;
+            if (!string.Equals(before, current.Value, StringComparison.Ordinal))
+            {
+                changed.Add(new FieldChange(current.Key, before, current.Value, ReferenceEquals(current, field) ? null : field));
+            }
+        }
+
+        return changed;
     }
 
     private static string Root(Dictionary<string, string> parents, string key)

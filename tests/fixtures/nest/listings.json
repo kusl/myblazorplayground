@@ -109,6 +109,44 @@
         "zillow:29747113"
       ],
       "text": "Roof looks new 🏠"
+    },
+    {
+      "id": "0195000b-0000-7000-8000-00000000000b",
+      "kind": "fact",
+      "keys": [
+        "zillow:29747113"
+      ],
+      "fields": [
+        {
+          "key": "price",
+          "value": "320000"
+        },
+        {
+          "key": "taxes",
+          "value": "6120"
+        }
+      ]
+    },
+    {
+      "id": "0195000c-0000-7000-8000-00000000000c",
+      "kind": "fact",
+      "keys": [
+        "zillow:29747113"
+      ],
+      "fields": [
+        {
+          "key": "price",
+          "value": "269000"
+        },
+        {
+          "key": "tax",
+          "value": "510"
+        },
+        {
+          "key": "insurance",
+          "value": "188"
+        }
+      ]
     }
   ],
   "listings": [
@@ -124,7 +162,10 @@
         "https://www.redfin.com/NY/Glen-Aubrey/2893-State-Route-26-13777/home/88990011"
       ],
       "fields": {
+        "price": "269000",
         "beds": "4",
+        "tax": "510",
+        "insurance": "188",
         "street": "2893 State Route 26",
         "zip": "13777"
       },
@@ -132,8 +173,94 @@
         "01950004-0000-7000-8000-000000000004",
         "0195000a-0000-7000-8000-00000000000a"
       ],
-      "updated": "0195000a-0000-7000-8000-00000000000a",
-      "title": "2893 State Route 26"
+      "updated": "0195000c-0000-7000-8000-00000000000c",
+      "title": "2893 State Route 26",
+      "changes": [
+        {
+          "id": "0195000c-0000-7000-8000-00000000000c",
+          "fields": [
+            {
+              "key": "price",
+              "before": "320000",
+              "after": "269000"
+            },
+            {
+              "key": "insurance",
+              "before": "",
+              "after": "188"
+            }
+          ]
+        },
+        {
+          "id": "0195000b-0000-7000-8000-00000000000b",
+          "fields": [
+            {
+              "key": "price",
+              "before": "",
+              "after": "320000"
+            },
+            {
+              "key": "tax",
+              "before": "",
+              "after": "510",
+              "entered": {
+                "key": "taxes",
+                "value": "6120"
+              }
+            }
+          ]
+        },
+        {
+          "id": "01950009-0000-7000-8000-000000000009",
+          "fields": [
+            {
+              "key": "price",
+              "before": "450000",
+              "after": ""
+            }
+          ]
+        },
+        {
+          "id": "01950007-0000-7000-8000-000000000007",
+          "fields": [
+            {
+              "key": "beds",
+              "before": "3",
+              "after": "4"
+            }
+          ]
+        },
+        {
+          "id": "01950005-0000-7000-8000-000000000005",
+          "fields": [
+            {
+              "key": "street",
+              "before": "",
+              "after": "2893 State Route 26"
+            },
+            {
+              "key": "zip",
+              "before": "",
+              "after": "13777"
+            }
+          ]
+        },
+        {
+          "id": "01950002-0000-7000-8000-000000000002",
+          "fields": [
+            {
+              "key": "price",
+              "before": "",
+              "after": "450000"
+            },
+            {
+              "key": "beds",
+              "before": "",
+              "after": "3"
+            }
+          ]
+        }
+      ]
     },
     {
       "key": "url:c559c7f3a993a408",
@@ -148,7 +275,8 @@
         "01950006-0000-7000-8000-000000000006"
       ],
       "updated": "01950008-0000-7000-8000-000000000008",
-      "title": "Link c559c7"
+      "title": "Link c559c7",
+      "changes": []
     }
   ]
 }

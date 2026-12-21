@@ -258,6 +258,30 @@
     "value": "🚗 2-car garage"
   },
   {
+    "key": "tax",
+    "input": "$510",
+    "ok": true,
+    "value": "510"
+  },
+  {
+    "key": "tax",
+    "input": "510.25",
+    "ok": false,
+    "value": null
+  },
+  {
+    "key": "insurance",
+    "input": "188",
+    "ok": true,
+    "value": "188"
+  },
+  {
+    "key": "taxes",
+    "input": "6,120",
+    "ok": true,
+    "value": "6120"
+  },
+  {
     "key": "pool",
     "input": "yes",
     "ok": false,

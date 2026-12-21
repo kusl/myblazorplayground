@@ -13,7 +13,8 @@ export const FIELDS = Object.freeze([
     { key: 'lot', label: 'Lot size', kind: 'text', max: 40, hint: '0.25 acres' },
     { key: 'year', label: 'Year built', kind: 'int', min: 1600, max: 2100 },
     { key: 'hoa', label: 'HOA per month', kind: 'money' },
-    { key: 'taxes', label: 'Taxes per year', kind: 'money' },
+    { key: 'tax', label: 'Property taxes per month', kind: 'money', hint: '510' },
+    { key: 'insurance', label: 'Home insurance per month', kind: 'money', hint: '188' },
     { key: 'parking', label: 'Parking', kind: 'text', max: 60 },
     { key: 'heating', label: 'Heating and cooling', kind: 'text', max: 60 },
     { key: 'mls', label: 'MLS number', kind: 'text', max: 40 },
@@ -24,9 +25,13 @@ export const FIELDS = Object.freeze([
     { key: 'zip', label: 'ZIP code', kind: 'zip' },
 ]);
 
+export const LEGACY_FIELDS = Object.freeze([
+    { key: 'taxes', label: 'Taxes per year', kind: 'money', replacedBy: 'tax', divisor: 12 },
+]);
+
 export const ADDRESS_FIELDS = Object.freeze(['street', 'unit', 'city', 'state', 'zip']);
 
-const BY_KEY = new Map(FIELDS.map(field => [field.key, field]));
+const BY_KEY = new Map([...FIELDS, ...LEGACY_FIELDS].map(field => [field.key, field]));
 const ORDER = new Map(FIELDS.map((field, index) => [field.key, index]));
 
 const ERRORS = Object.freeze({
@@ -192,6 +197,27 @@ export function displayValue(key, value) {
         default:
             return value;
     }
+}
+
+export function currentField(field) {
+    const legacy = fieldOf(field.key);
+    if (!legacy?.replacedBy) {
+        return field;
+    }
+    const value = field.value === '' ? '' : String(Math.floor((Number(field.value) + Math.floor(legacy.divisor / 2)) / legacy.divisor));
+    return { key: legacy.replacedBy, value };
+}
+
+export function changeText(change) {
+    const label = fieldOf(change.key)?.label ?? change.key;
+    const text = change.before === ''
+        ? `${label} set to ${displayValue(change.key, change.after)}`
+        : change.after === ''
+            ? `${label} cleared (was ${displayValue(change.key, change.before)})`
+            : `${label} ${displayValue(change.key, change.before)} → ${displayValue(change.key, change.after)}`;
+    return change.entered?.value
+        ? `${text} (entered as ${fieldOf(change.entered.key)?.label ?? change.entered.key} ${displayValue(change.entered.key, change.entered.value)})`
+        : text;
 }
 
 export function summaryOf(fields) {

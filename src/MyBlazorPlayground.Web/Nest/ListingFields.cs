@@ -16,7 +16,7 @@ internal enum FieldKind
     Text,
 }
 
-internal sealed record ListingField(string Key, string Label, FieldKind Kind, int MaxLength = 64, long Min = 0, long Max = 0, IReadOnlyList<string>? Options = null, string? Hint = null);
+internal sealed record ListingField(string Key, string Label, FieldKind Kind, int MaxLength = 64, long Min = 0, long Max = 0, IReadOnlyList<string>? Options = null, string? Hint = null, string? ReplacedBy = null, int Divisor = 1);
 
 internal static partial class ListingFields
 {
@@ -31,6 +31,8 @@ internal static partial class ListingFields
     public const string City = "city";
     public const string State = "state";
     public const string Zip = "zip";
+    public const string Tax = "tax";
+    public const string YearlyTaxes = "taxes";
 
     public static IReadOnlyList<string> StatusOptions { get; } = ["For sale", "Coming soon", "Pending", "Sold", "For rent", "Off market"];
 
@@ -49,7 +51,9 @@ internal static partial class ListingFields
         new("lot", "Lot size", FieldKind.Text, 40, Hint: "0.25 acres"),
         new(Year, "Year built", FieldKind.Integer, Min: 1600, Max: 2100),
         new("hoa", "HOA per month", FieldKind.Money),
-        new("taxes", "Taxes per year", FieldKind.Money),
+        new(Tax, "Property taxes per month", FieldKind.Money, Hint: "510"),
+        new("insurance", "Home insurance per month", FieldKind.Money, Hint: "188"),
+        new(YearlyTaxes, "Taxes per year", FieldKind.Money, ReplacedBy: Tax, Divisor: 12),
         new("parking", "Parking", FieldKind.Text, 60),
         new("heating", "Heating and cooling", FieldKind.Text, 60),
         new("mls", "MLS number", FieldKind.Text, 40),
@@ -60,6 +64,8 @@ internal static partial class ListingFields
         new(Zip, "ZIP code", FieldKind.Zip),
     ];
 
+    public static IReadOnlyList<ListingField> Editable { get; } = [.. All.Where(field => field.ReplacedBy is null)];
+
     private static readonly Dictionary<string, int> Order = All
         .Select((field, index) => (field.Key, index))
         .ToDictionary(pair => pair.Key, pair => pair.index, StringComparer.Ordinal);
@@ -68,6 +74,31 @@ internal static partial class ListingFields
         key is not null && Order.TryGetValue(key, out var index) ? All[index] : null;
 
     public static int OrderOf(string key) => Order.TryGetValue(key, out var index) ? index : -1;
+
+    public static FieldValue Current(FieldValue field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        if (Find(field.Key) is not { ReplacedBy: { } key } legacy)
+        {
+            return field;
+        }
+
+        return new FieldValue(key, field.Value.Length == 0 ? "" : Divide(field.Value, legacy.Divisor));
+    }
+
+    public static string ChangeText(FieldChange change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var label = Find(change.Key)?.Label ?? change.Key;
+        var text = change.Before.Length == 0
+            ? string.Concat(label, " set to ", Display(change.Key, change.After))
+            : change.After.Length == 0
+                ? string.Concat(label, " cleared (was ", Display(change.Key, change.Before), ")")
+                : string.Concat(label, " ", Display(change.Key, change.Before), " → ", Display(change.Key, change.After));
+        return change.Entered is { Value.Length: > 0 } entered
+            ? string.Concat(text, " (entered as ", Find(entered.Key)?.Label ?? entered.Key, " ", Display(entered.Key, entered.Value), ")")
+            : text;
+    }
 
     public static string CleanText(string? input, int max)
     {
@@ -278,6 +309,12 @@ internal static partial class ListingFields
     {
         var match = ZipPattern().Match(text);
         return match.Success ? match.Groups[1].Value : null;
+    }
+
+    private static string Divide(string digits, int divisor)
+    {
+        var number = long.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
+        return ((number + (divisor / 2)) / divisor).ToString(CultureInfo.InvariantCulture);
     }
 
     private static string Grouped(string digits)

@@ -4,7 +4,7 @@ Status: accepted
 
 | Field | Normal form |
 | --- | --- |
-| Price, HOA per month, taxes per year | Whole dollars. `$`, commas, spaces, `_` ignored. `450k`, `1.25m` accepted. At most 11 digits. |
+| Price, HOA, property taxes and home insurance per month | Whole dollars. `$`, commas, spaces, `_` ignored. `450k`, `1.25m` accepted. At most 11 digits. |
 | Bedrooms | 0–99 |
 | Bathrooms | 0–99 with up to two decimals, trailing zeros dropped |
 | Square feet | 1–10,000,000 |
@@ -16,5 +16,6 @@ Status: accepted
 
 - The browser validates before sending and shows the reason next to the field. The server applies the same rules and refuses an entry with any invalid value. `tests/fixtures/fields.json` pins both.
 - Only changed fields are sent, except the address group (ADR 0005).
-- Values are self-reported and unverified. There is no history editing.
+- Values are self-reported and unverified. Nothing is edited in place: every change is a new entry, and the page lists them all under History (ADR 0010).
+- Recurring amounts are per month, as Redfin shows them. `taxes` (per year) is no longer offered but is still accepted and read as `tax`, rounded to whole dollars (ADR 0010).
 - Comments: up to 4,000 UTF-16 code units, cut on grapheme boundaries, three or more blank lines collapsed, emoji kept.

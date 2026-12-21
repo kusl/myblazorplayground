@@ -1,5 +1,5 @@
 import { compareKeys, guessAddress, keyLabel, keyUrl, parseLink, providerLabel, providerOf } from '../../js/keys.js';
-import { ADDRESS_FIELDS, FIELDS, changedFields, displayValue, placeOf, summaryOf } from '../../js/fields.js';
+import { ADDRESS_FIELDS, FIELDS, changeText, changedFields, displayValue, placeOf, summaryOf } from '../../js/fields.js';
 import { findListing } from '../../js/merge.js';
 import { readDraft, writeDraft } from '../../js/store.js';
 import { showStatus } from '../../js/status.js';
@@ -71,6 +71,8 @@ class ListingView {
         this.commentText = this.find('comment-text');
         this.commentCount = this.find('comment-count');
         this.commentStatus = this.find('comment-status');
+        this.history = this.find('listing-history');
+        this.historyEmpty = this.find('history-empty');
         this.keys = this.find('listing-keys');
         this.listing = null;
         this.shown = new Map();
@@ -142,6 +144,7 @@ class ListingView {
         this.renderFacts(listing);
         this.renderForm(listing);
         this.renderComments(listing);
+        this.renderHistory(listing);
         this.renderKeys(listing);
     }
 
@@ -298,6 +301,33 @@ class ListingView {
             if (announcer) {
                 announcer.textContent = `New comment: ${arrived.at(-1).text.slice(0, 140)}`;
             }
+        }
+    }
+
+    renderHistory(listing) {
+        if (!this.history) {
+            return;
+        }
+        const fragment = this.doc.createDocumentFragment();
+        for (const change of listing.changes) {
+            const item = this.doc.createElement('li');
+            item.className = 'change';
+            item.dataset.id = change.id;
+            const time = this.doc.createElement('time');
+            time.dateTime = isoOf(change.id);
+            time.textContent = timeLabel(change.id, this.format);
+            const list = this.doc.createElement('ul');
+            for (const field of change.fields) {
+                const line = this.doc.createElement('li');
+                line.textContent = changeText(field);
+                list.append(line);
+            }
+            item.append(time, list);
+            fragment.append(item);
+        }
+        this.history.replaceChildren(fragment);
+        if (this.historyEmpty) {
+            this.historyEmpty.hidden = listing.changes.length > 0;
         }
     }
 

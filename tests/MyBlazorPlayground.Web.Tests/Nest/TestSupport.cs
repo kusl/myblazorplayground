@@ -54,7 +54,9 @@ internal sealed record AddressVector(string Street, string Unit, string Zip, str
 
 internal sealed record FieldVector(string Key, string Input, bool Ok, string? Value);
 
-internal sealed record ListingVector(string Key, string[] Keys, string[] Links, Dictionary<string, string> Fields, string[] Comments, string Updated, string Title);
+internal sealed record ListingVector(string Key, string[] Keys, string[] Links, Dictionary<string, string> Fields, string[] Comments, ChangeVector[] Changes, string Updated, string Title);
+
+internal sealed record ChangeVector(string Id, FieldChange[] Fields);
 
 internal sealed record ListingScenario(EntryWire[] Entries, ListingVector[] Listings);
 

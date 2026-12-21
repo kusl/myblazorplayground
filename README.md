@@ -3,7 +3,7 @@
 A project tracker for small self-organizing teams, a shared house hunting notebook, and a handful of shared toys, in one Blazor app over PostgreSQL. It lives behind a Cloudflare quick tunnel on the same box as MyRestaurant.
 
 - **Work** (`/work`, needs an account): projects with members and editors, a ranked backlog, sprints, a board, stories, tasks, bugs and epics, Markdown descriptions and comments with pasted screenshots and attachments stored in PostgreSQL, and a change history per item. Mobile first.
-- **Homes** (`/homes`, no account): paste links from Zillow, Redfin, Realtor.com or anywhere, fill in details together, comment. Everything is stored in PostgreSQL and in each browser, which sync with each other (from nest).
+- **Homes** (`/homes`, no account): paste links from Zillow, Redfin, Realtor.com or anywhere, fill in details together (amounts per month, as Redfin shows them), comment, and see every earlier value in each home's history. Everything is stored in PostgreSQL and in each browser, which sync with each other (from nest).
 - **Toys** (no account): board, postcard, canvas, slots, latency test and reader, shared live (from chaos). Everything they produce is stored in PostgreSQL and survives restarts.
 - **Accounts**: user name and password, with optional two-step sign in through any authenticator app (TOTP) and one-time recovery codes. No passkeys, because quick tunnel addresses change.
 - **Roles**: the first administrator is created at `/setup` with a one-time code from the server log. Anyone can edit; only project editors (or home editors) and administrators can delete, deletions go to a trash, only administrators delete for good, and all of it is in the audit log.

@@ -267,6 +267,34 @@ section ::deep .facts .was {
     margin-inline-start: auto;
 }
 
+.history {
+    display: grid;
+    gap: .5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.history ::deep .change {
+    padding-inline-start: .75rem;
+    border-inline-start: 3px solid var(--line);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3rem;
+}
+
+.history ::deep time {
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+.history ::deep ul {
+    margin: .1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
 .keys {
     display: flex;
     flex-wrap: wrap;

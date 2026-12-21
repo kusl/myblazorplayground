@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
     FIELDS,
+    changeText,
     changedFields,
     cleanText,
+    currentField,
     displayValue,
     fieldOf,
     normalizeField,
@@ -31,6 +33,24 @@ describe('fields', () => {
     it('has unique keys', () => {
         expect(new Set(FIELDS.map(field => field.key)).size).toBe(FIELDS.length);
         expect(fieldOf('nope')).toBeNull();
+        expect(FIELDS.some(field => field.key === 'taxes')).toBe(false);
+        expect(fieldOf('taxes').replacedBy).toBe('tax');
+    });
+
+    it('reads yearly taxes as monthly', () => {
+        for (const [yearly, monthly] of [['6120', '510'], ['6126', '511'], ['6125', '510'], ['5', '0'], ['6', '1'], ['99999999999', '8333333333'], ['', '']]) {
+            expect(currentField({ key: 'taxes', value: yearly })).toEqual({ key: 'tax', value: monthly });
+        }
+        const price = { key: 'price', value: '1' };
+        expect(currentField(price)).toBe(price);
+    });
+
+    it('describes changes', () => {
+        expect(changeText({ key: 'price', before: '320000', after: '269000' })).toBe('Price $320,000 → $269,000');
+        expect(changeText({ key: 'insurance', before: '', after: '188' })).toBe('Home insurance per month set to $188');
+        expect(changeText({ key: 'price', before: '450000', after: '' })).toBe('Price cleared (was $450,000)');
+        expect(changeText({ key: 'tax', before: '', after: '510', entered: { key: 'taxes', value: '6120' } }))
+            .toBe('Property taxes per month set to $510 (entered as Taxes per year $6,120)');
     });
 
     it('cleans text', () => {

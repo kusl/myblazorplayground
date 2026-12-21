@@ -1,5 +1,5 @@
 import { compareKeys, keyLabel, parseLink } from './keys.js';
-import { placeOf, streetOf } from './fields.js';
+import { currentField, placeOf, streetOf } from './fields.js';
 
 export function newestFirst(a, b) {
     return a.id === b.id ? 0 : a.id < b.id ? 1 : -1;
@@ -60,6 +60,7 @@ export function resolve(entries) {
     const fields = {};
     const history = {};
     const comments = [];
+    const changes = [];
     for (const entry of sorted) {
         for (const key of entry.keys) {
             keys.add(key);
@@ -70,9 +71,18 @@ export function resolve(entries) {
                 links.set(parsed.key, { key: parsed.key, provider: parsed.provider, url: entry.url, id: entry.id });
             }
         } else if (entry.kind === 'fact' && Array.isArray(entry.fields)) {
-            for (const { key, value } of entry.fields) {
+            const changed = [];
+            for (const field of entry.fields) {
+                const { key, value } = currentField(field);
+                const before = fields[key] ?? '';
                 (history[key] ??= []).push({ value, id: entry.id });
                 fields[key] = value;
+                if (before !== value) {
+                    changed.push(key === field.key ? { key, before, after: value } : { key, before, after: value, entered: { key: field.key, value: field.value } });
+                }
+            }
+            if (changed.length > 0) {
+                changes.push({ id: entry.id, fields: changed });
             }
         } else if (entry.kind === 'comment') {
             comments.push(entry);
@@ -91,6 +101,7 @@ export function resolve(entries) {
         fields,
         history,
         comments,
+        changes: changes.reverse(),
         ids: sorted.map(entry => entry.id),
         created: sorted[0].id,
         updated: sorted.at(-1).id,

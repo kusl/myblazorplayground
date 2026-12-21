@@ -11,6 +11,7 @@ function shape(listing) {
         links: listing.links.map(link => link.url),
         fields: listing.fields,
         comments: listing.comments.map(comment => comment.id),
+        changes: listing.changes,
         updated: listing.updated,
         title: listing.title,
     };
@@ -33,7 +34,9 @@ describe('buildListings', () => {
         const [home] = buildListings(entries);
         expect(home.history.beds.map(item => item.value)).toEqual(['3', '4']);
         expect(home.mine).toBe(true);
-        expect(home.ids).toHaveLength(8);
+        expect(home.ids).toHaveLength(10);
+        expect(home.history.price.map(item => item.value)).toEqual(['450000', '', '320000', '269000']);
+        expect(home.history.tax.map(item => item.value)).toEqual(['510', '510']);
     });
 
     it('skips entries without keys', () => {
