@@ -32,6 +32,7 @@ CLOUDFLARED_IMAGE="${CLOUDFLARED_IMAGE:-docker.io/cloudflare/cloudflared:latest}
 URL_WAIT="${PLAYGROUND_URL_WAIT:-120}"
 READY_WAIT="${PLAYGROUND_READY_WAIT:-300}"
 STUCK_WAIT="${PLAYGROUND_STUCK_WAIT:-60}"
+TUNNEL_METRICS="${PLAYGROUND_TUNNEL_METRICS:-127.0.0.1:20290}"
 LOCK_WAIT="${PLAYGROUND_LOCK_WAIT:-1800}"
 UNIT="myblazorplayground-instance"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
@@ -144,6 +145,17 @@ web_stuck() {
     return 0
 }
 
+remove_services() {
+    local service id ids=()
+    for service in web postgres; do
+        id="$(compose_container "$service")"
+        [[ -n "$id" ]] && ids+=("$id")
+    done
+    (( ${#ids[@]} )) || return 0
+    "$ENGINE" stop -t 30 "${ids[@]}" >/dev/null 2>&1 || true
+    "$ENGINE" rm -f "${ids[@]}" >/dev/null
+}
+
 start_services() {
     local reason="$1" service id present=0 missing=0
     for service in postgres web; do
@@ -158,7 +170,8 @@ start_services() {
     fi
     if [[ -n "$reason" ]]; then
         log "recreating postgres and web (${reason})"
-        detached "${COMPOSE[@]}" up -d --force-recreate postgres web
+        remove_services
+        detached "${COMPOSE[@]}" up -d postgres web
     elif (( missing )); then
         log "creating postgres and web"
         detached "${COMPOSE[@]}" up -d postgres web
@@ -195,11 +208,16 @@ public_status() {
     printf '%s\n' "$code"
 }
 
+tunnel_connected() {
+    [[ "$(http_status "http://${TUNNEL_METRICS}/ready")" != 503 ]]
+}
+
 tunnel_gone() {
     local url code
     tunnel_running || return 1
     url="$(tunnel_url)"
     [[ -n "$url" ]] || return 0
+    tunnel_connected || { warn "cloudflared has no connection to Cloudflare; opening a new tunnel."; return 0; }
     code="$(public_status "$url")"
     case "$code" in
         530 | 502) warn "Cloudflare answers ${code} for ${url}: the tunnel is gone; opening a new one."; return 0 ;;
@@ -223,7 +241,7 @@ start_tunnel() {
         "$ENGINE" rm -f "$TUNNEL_CONTAINER" >/dev/null 2>&1 || true
         log "opening a quick tunnel to ${TARGET}"
         detached "$ENGINE" run -d --name "$TUNNEL_CONTAINER" --network host --restart unless-stopped \
-            "$CLOUDFLARED_IMAGE" tunnel --no-autoupdate --url "$TARGET" >/dev/null
+            "$CLOUDFLARED_IMAGE" tunnel --no-autoupdate --metrics "$TUNNEL_METRICS" --url "$TARGET" >/dev/null
     fi
     local deadline=$(( SECONDS + URL_WAIT )) url=""
     while (( SECONDS < deadline )); do
@@ -307,6 +325,7 @@ case "$command" in
                 export SOURCE_REVISION
             fi
             log "building the web image"
+            if [[ "$ENGINE" == podman ]]; then export BUILDAH_FORMAT=docker; fi
             "${COMPOSE[@]}" build web
         fi
         reason=""
@@ -360,6 +379,9 @@ BANNER
         if ! tunnel_running || [[ -z "$url" ]]; then
             healthy=0
             warn "tunnel: not running"
+        elif ! tunnel_connected; then
+            healthy=0
+            warn "tunnel: ${url} (cloudflared has no connection to Cloudflare)"
         else
             code="$(public_status "$url")"
             case "$code" in

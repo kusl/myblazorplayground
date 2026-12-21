@@ -76,6 +76,6 @@ http_status() {
     if command -v curl >/dev/null 2>&1; then
         curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1" 2>/dev/null || true
     else
-        printf '000\n'
+        wget -S -O /dev/null -T 10 --tries=1 "$1" 2>&1 | awk '$1 ~ /^HTTP\// { code = $2 } END { print code ? code : "000" }'
     fi
 }
