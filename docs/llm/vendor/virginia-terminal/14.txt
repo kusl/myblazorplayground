@@ -1,0 +1,1035 @@
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ ssh virginia
+Linux virginia 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Mon Dec 21 15:04:37 2026 from 100.105.139.82
+kushal@virginia:~$ systemctl --user status myblazorplayground-instance.service; podman logs --tail 100 myblazorplayground_web_1; podman logs --tail 30 myblazorplayground-tunnel; journalctl --user -u myblazorplayground-instance.service --since today
+× myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up
+     Loaded: loaded (/home/kushal/.config/systemd/user/myblazorplayground-instance.service; static)
+     Active: failed (Result: exit-code) since Tue 2026-12-22 04:32:17 EST; 5h 15min ago
+ Invocation: b34c12aa09424ba5a52d348876f57ec0
+TriggeredBy: ● myblazorplayground-instance.timer
+    Process: 3222878 ExecStart=/usr/bin/env bash /home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh up (code=exited, status=125)
+   Main PID: 3222878 (code=exited, status=125)
+   Mem peak: 1.3G
+        CPU: 1min 26.608s
+
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.674390295 -0500 EST m=+0.172597171 container died 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgres:>
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.735526975 -0500 EST m=+0.233733873 container died 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygroun>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, com.docker.compose.service=web, io.podman.compose.config-hash=9ae946d23971460e46de35>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.162883455 -0500 EST m=+0.661090329 container cleanup 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgr>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.186404213 -0500 EST m=+0.684611087 container cleanup 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygr>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, org.opencontainers.image.created=2026-12-15T14:29:49.454778+00:00, org.opencontainer>
+Dec 22 04:32:17 virginia podman[3227986]: 2026-12-22 04:32:17.402911207 -0500 EST m=+0.204189496 container remove 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygro>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          )
+Dec 22 04:32:17 virginia env[3227986]: Error: container 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 has dependent containers which must be removed before it: 9ed11cf33ab9cf93e25617440c747b85>
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Main process exited, code=exited, status=125/n/a
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Failed with result 'exit-code'.
+Dec 22 04:32:17 virginia systemd[933]: Failed to start myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up.
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Consumed 1min 26.608s CPU time, 1.3G memory peak.
+Error: no container with name or ID "myblazorplayground_web_1" found: no such container
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2026-12-22T14:48:00Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:00Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82222799 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:01Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:01Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82223800 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:02Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:02Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82224801 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:03Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:03Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82225801 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:04Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:04Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82226802 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:05Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:05Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82227803 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:06Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:06Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82228803 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:07Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:07Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82229804 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:08Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:08Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82230805 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:09Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:09Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82231806 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:10Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:10Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82232807 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:11Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:11Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82233807 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:12Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:12Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82234808 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:13Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:13Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82235809 event=0 ip=198.41.200.53 type=http
+2026-12-22T14:48:14Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:8090
+2026-12-22T14:48:14Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:8090: connect: connection refused" connIndex=0 dest=https://cms-arg-decisions-movies.trycloudflare.com/time?n=82236809 event=0 ip=198.41.200.53 type=http
+Dec 22 04:30:02 virginia systemd[933]: Starting myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up...
+Dec 22 04:30:02 virginia env[3222889]: [instance] checking the registries for newer images
+Dec 22 04:30:25 virginia podman[3222907]: 2026-12-22 04:30:25.428109915 -0500 EST m=+23.225982051 image pull 36bce7ae5ef2bdb0ff779f080eb63274676214157735d255c8eb36aec1ea74a3 mcr.microsoft.com/dotnet/sdk:11.0
+Dec 22 04:30:26 virginia podman[3223404]: 2026-12-22 04:30:26.119091729 -0500 EST m=+0.675461032 image pull 884dac4477677750c912d180e63ed5ebfc3377e3b4c9138faafa97b687a799fa mcr.microsoft.com/dotnet/aspnet:11.0
+Dec 22 04:30:26 virginia podman[3223421]: 2026-12-22 04:30:26.915304594 -0500 EST m=+0.781935887 image pull 96e70050ecedded9e86cbb93b661c97de0244f9f871b2589bb0722cde38fbc7e docker.io/cloudflare/cloudflared:latest
+Dec 22 04:30:27 virginia env[3223453]: Trying to pull docker.io/library/postgres:18-alpine...
+Dec 22 04:30:27 virginia env[3223453]: Getting image source signatures
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:825740e4b121c2a2cb5cb890d680797458227e100f41e3bd086a25c14f97e6b2
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:574c1d5ba9b802e1b1680f9f3c209a43c8837f6637696d30e2f3bcf075fa2938
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:ad69d16e960556f9eda186ab9ce9b23de4b7443eea914c7db81656b438a4e3f3
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:1de743a9c557f1a804bce537102a34fb96c41bb41c4c20a8ea8f85f58c56025d
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:bc1158b21424c455a8570d0800f6994a6679a70ae0c8a31a7a39ac9711739612
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:a7a378b9e450af8cb0f36782f0e5a428bc2b0fdfc5bd45c454d866f368aa26b5
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:d4ce4616af0fed18c9362f1d3fc1b913e71e3d6f4256631af4a131d64e90010e
+Dec 22 04:30:27 virginia env[3223453]: Copying config sha256:3489980cd9c3fb65e251bedfaf4d04da2c088b63580c2c161c03bca50c589938
+Dec 22 04:30:27 virginia env[3223453]: Writing manifest to image destination
+Dec 22 04:30:27 virginia podman[3223453]: 2026-12-22 04:30:27.898368139 -0500 EST m=+0.710785393 image pull 3489980cd9c3fb65e251bedfaf4d04da2c088b63580c2c161c03bca50c589938 docker.io/library/postgres:18-alpine
+Dec 22 04:30:27 virginia env[3222889]: [instance] building the web image
+Dec 22 04:30:28 virginia env[3223488]: [1/2] STEP 1/10: FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+Dec 22 04:30:28 virginia env[3223488]: [1/2] STEP 2/10: WORKDIR /source
+Dec 22 04:30:28 virginia env[3223488]: --> d72915bea15b
+Dec 22 04:30:28 virginia env[3223488]: [1/2] STEP 3/10: COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
+Dec 22 04:30:29 virginia env[3223488]: --> 6b8aaf2a8ed5
+Dec 22 04:30:29 virginia env[3223488]: [1/2] STEP 4/10: COPY src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj src/MyBlazorPlayground.Domain/
+Dec 22 04:30:29 virginia env[3223488]: --> 6bfde5f7b247
+Dec 22 04:30:29 virginia env[3223488]: [1/2] STEP 5/10: COPY src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj src/MyBlazorPlayground.Data/
+Dec 22 04:30:30 virginia env[3223488]: --> 9a0083340c18
+Dec 22 04:30:30 virginia env[3223488]: [1/2] STEP 6/10: COPY src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj src/MyBlazorPlayground.Web/
+Dec 22 04:30:30 virginia env[3223488]: --> 9a65c517a277
+Dec 22 04:30:30 virginia env[3223488]: [1/2] STEP 7/10: RUN dotnet restore src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj
+Dec 22 04:30:38 virginia env[3224174]:   Determining projects to restore...
+Dec 22 04:30:44 virginia env[3224174]:   Restored /source/src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj (in 536 ms).
+Dec 22 04:30:47 virginia env[3224174]:   Restored /source/src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj (in 3.75 sec).
+Dec 22 04:30:47 virginia env[3224174]:   Restored /source/src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj (in 3.75 sec).
+Dec 22 04:30:48 virginia env[3223488]: --> 5c8700c8b094
+Dec 22 04:30:48 virginia env[3223488]: [1/2] STEP 8/10: COPY src/ src/
+Dec 22 04:30:49 virginia env[3223488]: --> fb88786ea646
+Dec 22 04:30:49 virginia env[3223488]: [1/2] STEP 9/10: ARG SOURCE_REVISION=
+Dec 22 04:30:49 virginia env[3223488]: --> a6bf84b4ed6a
+Dec 22 04:30:49 virginia env[3223488]: [1/2] STEP 10/10: RUN dotnet publish src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj         --configuration Release         --no-restore         --output /app    >
+Dec 22 04:31:10 virginia env[3224925]:   MyBlazorPlayground.Domain -> /source/src/MyBlazorPlayground.Domain/bin/Release/net11.0/MyBlazorPlayground.Domain.dll
+Dec 22 04:31:16 virginia env[3224925]:   MyBlazorPlayground.Data -> /source/src/MyBlazorPlayground.Data/bin/Release/net11.0/MyBlazorPlayground.Data.dll
+Dec 22 04:31:34 virginia env[3224925]:   MyBlazorPlayground.Web -> /source/src/MyBlazorPlayground.Web/bin/Release/net11.0/MyBlazorPlayground.Web.dll
+Dec 22 04:31:58 virginia env[3224925]:   MyBlazorPlayground.Web -> /app/
+Dec 22 04:32:00 virginia env[3223488]: --> 90a6961a287b
+Dec 22 04:32:00 virginia env[3223488]: [2/2] STEP 1/9: FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+Dec 22 04:32:00 virginia env[3223488]: [2/2] STEP 2/9: WORKDIR /app
+Dec 22 04:32:00 virginia env[3223488]: --> 44eeef5e52b2
+Dec 22 04:32:00 virginia env[3223488]: [2/2] STEP 3/9: RUN apt-get update     && apt-get install -y --no-install-recommends tzdata curl     && rm -rf /var/lib/apt/lists/*
+Dec 22 04:32:01 virginia env[3226839]: Get:1 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:2 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:3 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:4 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages [1874 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:6 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 Packages [189 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:7 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 Packages [352 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:8 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages [20.1 MB]
+Dec 22 04:32:01 virginia env[3226839]: Get:9 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Packages [779 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:10 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages [1345 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:11 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Packages [1023 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:12 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 Packages [977 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 Packages [40.9 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:14 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 Packages [3308 B]
+Dec 22 04:32:02 virginia env[3226839]: Get:15 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 Packages [840 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:16 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 Packages [54.1 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:17 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages [1061 kB]
+Dec 22 04:32:04 virginia env[3226839]: Fetched 29.2 MB in 3s (9179 kB/s)
+Dec 22 04:32:05 virginia env[3226839]: Reading package lists...
+Dec 22 04:32:07 virginia env[3226839]: Reading package lists...
+Dec 22 04:32:07 virginia env[3226839]: Building dependency tree...
+Dec 22 04:32:07 virginia env[3226839]: Reading state information...
+Dec 22 04:32:07 virginia env[3226839]: tzdata is already the newest version (2026f-0ubuntu0.26.04.1).
+Dec 22 04:32:07 virginia env[3226839]: Solving dependencies...
+Dec 22 04:32:07 virginia env[3226839]: The following additional packages will be installed:
+Dec 22 04:32:07 virginia env[3226839]:   libbrotli1 libcurl4t64 libffi8 libgnutls30t64 libgssapi-krb5-2
+Dec 22 04:32:07 virginia env[3226839]:   libhogweed6t64 libidn2-0 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+Dec 22 04:32:07 virginia env[3226839]:   libldap-common libldap2 libnettle8t64 libnghttp2-14 libp11-kit0 libpsl5t64
+Dec 22 04:32:07 virginia env[3226839]:   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+Dec 22 04:32:07 virginia env[3226839]:   libunistring5
+Dec 22 04:32:07 virginia env[3226839]: Suggested packages:
+Dec 22 04:32:07 virginia env[3226839]:   gnutls-bin krb5-doc krb5-user
+Dec 22 04:32:07 virginia env[3226839]: Recommended packages:
+Dec 22 04:32:07 virginia env[3226839]:   bash-completion krb5-locales publicsuffix libsasl2-modules
+Dec 22 04:32:07 virginia env[3226839]: The following NEW packages will be installed:
+Dec 22 04:32:07 virginia env[3226839]:   curl libbrotli1 libcurl4t64 libffi8 libgnutls30t64 libgssapi-krb5-2
+Dec 22 04:32:07 virginia env[3226839]:   libhogweed6t64 libidn2-0 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+Dec 22 04:32:07 virginia env[3226839]:   libldap-common libldap2 libnettle8t64 libnghttp2-14 libp11-kit0 libpsl5t64
+Dec 22 04:32:07 virginia env[3226839]:   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+Dec 22 04:32:07 virginia env[3226839]:   libunistring5
+Dec 22 04:32:07 virginia env[3226839]: 0 upgraded, 24 newly installed, 0 to remove and 0 not upgraded.
+Dec 22 04:32:07 virginia env[3226839]: Need to get 4780 kB of archives.
+Dec 22 04:32:07 virginia env[3226839]: After this operation, 14.2 MB of additional disk space will be used.
+Dec 22 04:32:07 virginia env[3226839]: Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libffi8 amd64 3.5.2-4 [26.3 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64 libnettle8t64 amd64 3.10.2-1 [185 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:3 http://archive.ubuntu.com/ubuntu resolute/main amd64 libhogweed6t64 amd64 3.10.2-1 [201 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:4 http://archive.ubuntu.com/ubuntu resolute/main amd64 libunistring5 amd64 1.3-2build1 [610 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 libidn2-0 amd64 2.3.8-4build1 [67.6 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:6 http://archive.ubuntu.com/ubuntu resolute/main amd64 libp11-kit0 amd64 0.26.2-2 [313 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:7 http://archive.ubuntu.com/ubuntu resolute/main amd64 libtasn1-6 amd64 4.21.0-2 [45.3 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libgnutls30t64 amd64 3.8.12-2ubuntu1.1 [1029 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:9 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libkrb5support0 amd64 1.22.1-2ubuntu4.4 [35.1 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:10 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libk5crypto3 amd64 1.22.1-2ubuntu4.4 [82.0 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:11 http://archive.ubuntu.com/ubuntu resolute/main amd64 libkeyutils1 amd64 1.6.3-6ubuntu3 [10.6 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:12 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libkrb5-3 amd64 1.22.1-2ubuntu4.4 [361 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libgssapi-krb5-2 amd64 1.22.1-2ubuntu4.4 [147 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:14 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libnghttp2-14 amd64 1.68.0-2ubuntu0.3 [71.2 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:15 http://archive.ubuntu.com/ubuntu resolute/main amd64 libpsl5t64 amd64 0.21.2-1.1build2 [59.5 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:16 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libbrotli1 amd64 1.2.0-3ubuntu0.1 [343 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:17 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9ubuntu3.1 [18.5 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:18 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9ubuntu3.1 [54.0 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:19 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libldap-common all 2.6.13+dfsg-0ubuntu0.26.04.1 [25.8 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:20 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libldap2 amd64 2.6.13+dfsg-0ubuntu0.26.04.1 [194 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:21 http://archive.ubuntu.com/ubuntu resolute/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-3 [59.0 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:22 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libssh2-1t64 amd64 1.11.1-1ubuntu0.26.04.4 [138 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:23 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libcurl4t64 amd64 8.18.0-1ubuntu2.9 [431 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:24 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 curl amd64 8.18.0-1ubuntu2.9 [272 kB]
+Dec 22 04:32:09 virginia env[3226839]: debconf: unable to initialize frontend: Dialog
+Dec 22 04:32:09 virginia env[3226839]: debconf: (TERM is not set, so the dialog frontend is not usable.)
+Dec 22 04:32:09 virginia env[3226839]: debconf: falling back to frontend: Readline
+Dec 22 04:32:09 virginia env[3226839]: debconf: unable to initialize frontend: Readline
+Dec 22 04:32:09 virginia env[3226839]: debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.>
+Dec 22 04:32:09 virginia env[3226839]: debconf: falling back to frontend: Teletype
+Dec 22 04:32:09 virginia env[3226839]: debconf: unable to initialize frontend: Teletype
+Dec 22 04:32:09 virginia env[3226839]: debconf: (This frontend requires a controlling tty.)
+Dec 22 04:32:09 virginia env[3226839]: debconf: falling back to frontend: Noninteractive
+Dec 22 04:32:10 virginia env[3226839]: Fetched 4780 kB in 1s (4199 kB/s)
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libffi8:amd64.
+Dec 22 04:32:10 virginia env[3226839]: [613B blob data]
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../00-libffi8_3.5.2-4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libffi8:amd64 (3.5.2-4) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libnettle8t64:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../01-libnettle8t64_3.10.2-1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libnettle8t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libhogweed6t64:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../02-libhogweed6t64_3.10.2-1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libhogweed6t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libunistring5:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../03-libunistring5_1.3-2build1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libunistring5:amd64 (1.3-2build1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libidn2-0:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../04-libidn2-0_2.3.8-4build1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libidn2-0:amd64 (2.3.8-4build1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libp11-kit0:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../05-libp11-kit0_0.26.2-2_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libp11-kit0:amd64 (0.26.2-2) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libtasn1-6:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../06-libtasn1-6_4.21.0-2_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libtasn1-6:amd64 (4.21.0-2) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libgnutls30t64:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../07-libgnutls30t64_3.8.12-2ubuntu1.1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libgnutls30t64:amd64 (3.8.12-2ubuntu1.1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libkrb5support0:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../08-libkrb5support0_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libkrb5support0:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libk5crypto3:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../09-libk5crypto3_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libk5crypto3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libkeyutils1:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../10-libkeyutils1_1.6.3-6ubuntu3_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libkeyutils1:amd64 (1.6.3-6ubuntu3) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libkrb5-3:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../11-libkrb5-3_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libkrb5-3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libgssapi-krb5-2:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../12-libgssapi-krb5-2_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libgssapi-krb5-2:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libnghttp2-14:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../13-libnghttp2-14_1.68.0-2ubuntu0.3_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libnghttp2-14:amd64 (1.68.0-2ubuntu0.3) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libpsl5t64:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../14-libpsl5t64_0.21.2-1.1build2_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libpsl5t64:amd64 (0.21.2-1.1build2) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libbrotli1:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../15-libbrotli1_1.2.0-3ubuntu0.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libbrotli1:amd64 (1.2.0-3ubuntu0.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libsasl2-modules-db:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../16-libsasl2-modules-db_2.1.28+dfsg1-9ubuntu3.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libsasl2-2:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../17-libsasl2-2_2.1.28+dfsg1-9ubuntu3.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libldap-common.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../18-libldap-common_2.6.13+dfsg-0ubuntu0.26.04.1_all.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libldap-common (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libldap2:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../19-libldap2_2.6.13+dfsg-0ubuntu0.26.04.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libldap2:amd64 (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package librtmp1:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../20-librtmp1_2.4+20151223.gitfa8646d.1-3_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-3) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libssh2-1t64:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../21-libssh2-1t64_1.11.1-1ubuntu0.26.04.4_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libssh2-1t64:amd64 (1.11.1-1ubuntu0.26.04.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libcurl4t64:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../22-libcurl4t64_8.18.0-1ubuntu2.9_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package curl.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../23-curl_8.18.0-1ubuntu2.9_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking curl (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libkeyutils1:amd64 (1.6.3-6ubuntu3) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libbrotli1:amd64 (1.2.0-3ubuntu0.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libnghttp2-14:amd64 (1.68.0-2ubuntu0.3) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libldap-common (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libkrb5support0:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libnettle8t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libunistring5:amd64 (1.3-2build1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libk5crypto3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libffi8:amd64 (3.5.2-4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libhogweed6t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libtasn1-6:amd64 (4.21.0-2) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libkrb5-3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libssh2-1t64:amd64 (1.11.1-1ubuntu0.26.04.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libldap2:amd64 (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libidn2-0:amd64 (2.3.8-4build1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libp11-kit0:amd64 (0.26.2-2) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libgssapi-krb5-2:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libgnutls30t64:amd64 (3.8.12-2ubuntu1.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libpsl5t64:amd64 (0.21.2-1.1build2) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-3) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up curl (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+Dec 22 04:32:12 virginia env[3223488]: --> 85ba0a1b6e7b
+Dec 22 04:32:12 virginia env[3223488]: [2/2] STEP 4/9: COPY --from=build /app .
+Dec 22 04:32:14 virginia env[3223488]: --> 72f85ead13c4
+Dec 22 04:32:14 virginia env[3223488]: [2/2] STEP 5/9: ENV ASPNETCORE_URLS=http://+:8080     ASPNETCORE_ENVIRONMENT=Production     DOTNET_EnableDiagnostics=0
+Dec 22 04:32:14 virginia env[3223488]: --> d8e5290cb76b
+Dec 22 04:32:14 virginia env[3223488]: [2/2] STEP 6/9: EXPOSE 8080
+Dec 22 04:32:14 virginia env[3223488]: --> 5ade77a30d50
+Dec 22 04:32:14 virginia env[3223488]: [2/2] STEP 7/9: USER $APP_UID
+Dec 22 04:32:15 virginia env[3223488]: --> 892fb45c394f
+Dec 22 04:32:15 virginia env[3223488]: [2/2] STEP 8/9: HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=8 CMD curl -fsS http://127.0.0.1:8080/health/ready || exit 1
+Dec 22 04:32:15 virginia env[3223488]: --> 97a21c398e9b
+Dec 22 04:32:15 virginia env[3223488]: [2/2] STEP 9/9: ENTRYPOINT ["dotnet", "MyBlazorPlayground.Web.dll"]
+Dec 22 04:32:15 virginia env[3223488]: [2/2] COMMIT localhost/myblazorplayground-web:latest
+Dec 22 04:32:15 virginia env[3223488]: --> b4f897b6e866
+Dec 22 04:32:15 virginia env[3223488]: Successfully tagged localhost/myblazorplayground-web:latest
+Dec 22 04:32:15 virginia env[3223488]: b4f897b6e8666a01781116584520b64b9e97cd187c547c57a7b232e6e59de210
+Dec 22 04:32:15 virginia podman[3223488]: 2026-12-22 04:32:15.611007037 -0500 EST m=+107.408147957 image build  b4f897b6e8666a01781116584520b64b9e97cd187c547c57a7b232e6e59de210
+Dec 22 04:32:16 virginia env[3222889]: [instance] recreating postgres and web (newer image for: web)
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.674390295 -0500 EST m=+0.172597171 container died 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgres:>
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.735526975 -0500 EST m=+0.233733873 container died 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygroun>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, com.docker.compose.service=web, io.podman.compose.config-hash=9ae946d23971460e46de35>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.162883455 -0500 EST m=+0.661090329 container cleanup 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgr>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.186404213 -0500 EST m=+0.684611087 container cleanup 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygr>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, org.opencontainers.image.created=2026-12-15T14:29:49.454778+00:00, org.opencontainer>
+Dec 22 04:32:17 virginia podman[3227986]: 2026-12-22 04:32:17.402911207 -0500 EST m=+0.204189496 container remove 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygro>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          )
+Dec 22 04:32:17 virginia env[3227986]: Error: container 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 has dependent containers which must be removed before it: 9ed11cf33ab9cf93e25617440c747b85>
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Main process exited, code=exited, status=125/n/a
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Failed with result 'exit-code'.
+Dec 22 04:32:17 virginia systemd[933]: Failed to start myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up.
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Consumed 1min 26.608s CPU time, 1.3G memory peak.
+kushal@virginia:~$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.018s
+user	0m0.001s
+sys	0m0.010s
+remote: Enumerating objects: 12, done.
+remote: Counting objects: 100% (12/12), done.
+remote: Compressing objects: 100% (4/4), done.
+remote: Total 7 (delta 3), reused 7 (delta 3), pack-reused 0 (from 0)
+Unpacking objects: 100% (7/7), 6.02 KiB | 770.00 KiB/s, done.
+From https://github.com/kusl/myblazorplayground
+   de803d5..8991ad9  main       -> origin/main
+
+real	0m0.404s
+user	0m0.102s
+sys	0m0.060s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (local out of date)
+
+real	0m0.270s
+user	0m0.093s
+sys	0m0.035s
+On branch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+nothing to commit, working tree clean
+Updating de803d5..8991ad9
+Fast-forward
+ docs/llm/vendor/virginia-terminal/13.txt | 339 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 339 insertions(+)
+ create mode 100644 docs/llm/vendor/virginia-terminal/13.txt
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+CONTAINER ID  IMAGE                                 COMMAND     CREATED       STATUS                            PORTS                     NAMES
+8afce0a34a29  docker.io/library/postgres:18-alpine  postgres    19 hours ago  Exited (0) 5 hours ago (healthy)  127.0.0.1:5433->5432/tcp  myblazorplayground_postgres_1
+CONTAINER ID  IMAGE                                    COMMAND               CREATED       STATUS       PORTS       NAMES
+f595586107de  docker.io/cloudflare/cloudflared:latest  tunnel --no-autou...  38 hours ago  Up 38 hours              myblazorplayground-tunnel
+[instance] warning: site: not answering at http://127.0.0.1:8090
+[instance] warning: tunnel: https://cms-arg-decisions-movies.trycloudflare.com (HTTP 502)
+NEXT                        LEFT LAST                              PASSED UNIT                              ACTIVATES                          
+Wed 2026-12-23 04:30:00 EST  18h Tue 2026-12-22 04:30:02 EST 5h 18min ago myblazorplayground-instance.timer myblazorplayground-instance.service
+
+1 timers listed.
+[instance] warning: the last timer run failed: journalctl --user -u myblazorplayground-instance.service -n 50
+[instance] warning: not healthy; '/home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh up --no-build --no-pull' repairs it.
+
+real	0m21.975s
+user	0m19.328s
+sys	0m2.656s
+kushal@virginia:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh down
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.011s
+user	0m0.005s
+sys	0m0.006s
+
+real	0m0.313s
+user	0m0.099s
+sys	0m0.040s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (up to date)
+
+real	0m0.291s
+user	0m0.109s
+sys	0m0.020s
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Error: no container with name or ID "myblazorplayground_web_1" found: no such container
+myblazorplayground_postgres_1
+Error: no container with ID or name "myblazorplayground_web_1" found: no such container
+myblazorplayground_postgres_1
+fda6bb52a947d319e62b6627435dbd5e565e8589beeb9a865efc28ae90788680
+myblazorplayground_default
+[instance] warning: the timer from '/home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh schedule' starts the site again; run '/home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh unschedule' to stop that.
+
+real	0m1.418s
+user	0m0.941s
+sys	0m0.300s
+kushal@virginia:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh up
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.009s
+user	0m0.000s
+sys	0m0.009s
+
+real	0m0.319s
+user	0m0.117s
+sys	0m0.034s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (up to date)
+
+real	0m0.279s
+user	0m0.103s
+sys	0m0.026s
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+[instance] checking the registries for newer images
+Trying to pull docker.io/library/postgres:18-alpine...
+Getting image source signatures
+Copying blob 825740e4b121 skipped: already exists  
+Copying blob da0a1c98e295 skipped: already exists  
+Copying blob bc1158b21424 skipped: already exists  
+Copying blob 1de743a9c557 skipped: already exists  
+Copying blob ad69d16e9605 skipped: already exists  
+Copying blob a7a378b9e450 skipped: already exists  
+Copying blob d4ce4616af0f skipped: already exists  
+Copying blob 574c1d5ba9b8 skipped: already exists  
+Copying config 3489980cd9 done   | 
+Writing manifest to image destination
+[instance] building the web image
+[1/2] STEP 1/10: FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+[1/2] STEP 2/10: WORKDIR /source
+--> Using cache d72915bea15b6fb01bd0b7c5390d6c422ff99e0c86f02efebe200296ef760fde
+--> d72915bea15b
+[1/2] STEP 3/10: COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
+--> Using cache 6b8aaf2a8ed597c4933090b6d51345120c6d2bc2dbd7063986bb74d07a909450
+--> 6b8aaf2a8ed5
+[1/2] STEP 4/10: COPY src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj src/MyBlazorPlayground.Domain/
+--> Using cache 6bfde5f7b247b24beb44c658bae72dd1bac592b244c43f03e80e829b93c15c97
+--> 6bfde5f7b247
+[1/2] STEP 5/10: COPY src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj src/MyBlazorPlayground.Data/
+--> Using cache 9a0083340c1841b79d993cebe24d97cb3f3b33279f5967ee9fbb774a93f2dfa8
+--> 9a0083340c18
+[1/2] STEP 6/10: COPY src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj src/MyBlazorPlayground.Web/
+--> Using cache 9a65c517a2773a41e32d25c779ebc2bafa4e498c42cd1a45b0457b8ab4ac95ca
+--> 9a65c517a277
+[1/2] STEP 7/10: RUN dotnet restore src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj
+--> Using cache 5c8700c8b09436b313f97b7c12ebad8a83d4dd8a03b47203e740b154b6fbe87a
+--> 5c8700c8b094
+[1/2] STEP 8/10: COPY src/ src/
+--> Using cache fb88786ea646fe4f4488bfc7f536ca4259ada8fc449a26087117f92376540c27
+--> fb88786ea646
+[1/2] STEP 9/10: ARG SOURCE_REVISION=
+--> Using cache a6bf84b4ed6a6c14a7561a2b05f3de74ed8981e5a707d1ba7f12fb58735a6a26
+--> a6bf84b4ed6a
+[1/2] STEP 10/10: RUN dotnet publish src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj         --configuration Release         --no-restore         --output /app         -p:UseAppHost=false         -p:SourceRevisionId="${SOURCE_REVISION}"     && find /app/wwwroot/_framework -name 'blazor.web*.js' | grep -q .     || { echo 'blazor.web.js is missing from the published site' >&2; exit 1; }
+  MyBlazorPlayground.Domain -> /source/src/MyBlazorPlayground.Domain/bin/Release/net11.0/MyBlazorPlayground.Domain.dll
+  MyBlazorPlayground.Data -> /source/src/MyBlazorPlayground.Data/bin/Release/net11.0/MyBlazorPlayground.Data.dll
+  MyBlazorPlayground.Web -> /source/src/MyBlazorPlayground.Web/bin/Release/net11.0/MyBlazorPlayground.Web.dll
+  MyBlazorPlayground.Web -> /app/
+--> 3965db57e87a
+[2/2] STEP 1/9: FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+[2/2] STEP 2/9: WORKDIR /app
+--> Using cache 44eeef5e52b24613c55969567bbee33d08c10cf6092dd0f8ebc723f37d63fdf5
+--> 44eeef5e52b2
+[2/2] STEP 3/9: RUN apt-get update     && apt-get install -y --no-install-recommends tzdata curl     && rm -rf /var/lib/apt/lists/*
+--> Using cache 85ba0a1b6e7b390a85b8a9b20915ee6655a7cc71c2d3713a1314202f7e812aa9
+--> 85ba0a1b6e7b
+[2/2] STEP 4/9: COPY --from=build /app .
+--> 579774874f9b
+[2/2] STEP 5/9: ENV ASPNETCORE_URLS=http://+:8080     ASPNETCORE_ENVIRONMENT=Production     DOTNET_EnableDiagnostics=0
+--> a283ce5a345d
+[2/2] STEP 6/9: EXPOSE 8080
+--> 3712c9f58f75
+[2/2] STEP 7/9: USER $APP_UID
+--> c3be21b6b548
+[2/2] STEP 8/9: HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=8 CMD curl -fsS http://127.0.0.1:8080/health/ready || exit 1
+--> 23234ccb1169
+[2/2] STEP 9/9: ENTRYPOINT ["dotnet", "MyBlazorPlayground.Web.dll"]
+[2/2] COMMIT localhost/myblazorplayground-web:latest
+--> a22616c34d00
+Successfully tagged localhost/myblazorplayground-web:latest
+a22616c34d000046ea4ee45b32cf85c2ebda6438040a285e73b747faa787a763
+[instance] creating postgres and web
+3a9dd75c33bf5b7566b1459c4ef45e3fba776c8507f56c99bad0ee81fdcfbc85
+86dfdc42eb8e7a13b56b3aede9498e27ddf3be1a9bb0a09019f97596839dd2d9
+myblazorplayground_postgres_1
+c3460aafbeffd76c44f8466808b64821eab4e7128d3e31168919ea1f889e4e86
+myblazorplayground_web_1
+[instance] waiting for http://127.0.0.1:8090/health/ready
+[instance] opening a quick tunnel to http://127.0.0.1:8090
+
+  my blazor playground is up.
+
+  Public URL:  https://byte-dui-produced-frequency.trycloudflare.com
+  Local URL:   http://127.0.0.1:8090
+
+
+  The quick tunnel URL changes when the tunnel restarts. '/home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh url' prints the current one.
+
+https://byte-dui-produced-frequency.trycloudflare.com
+
+real	1m34.766s
+user	0m19.028s
+sys	0m7.189s
+kushal@virginia:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground; time git status; time git fetch; time git remote show origin; git status; git pull; git status; time bash scripts/instance.sh status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+real	0m0.010s
+user	0m0.005s
+sys	0m0.005s
+
+real	0m0.351s
+user	0m0.130s
+sys	0m0.026s
+* remote origin
+  Fetch URL: https://github.com/kusl/myblazorplayground
+  Push  URL: https://github.com/kusl/myblazorplayground
+  HEAD branch: main
+  Remote branches:
+    dependabot/npm_and_yarn/tests/js/npm-cfc9f19589                     tracked
+    main                                                                tracked
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-a3488e8a54 stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/npm_and_yarn/tests/js/npm-f7d7eb132a stale (use 'git remote prune' to remove)
+    refs/remotes/origin/dependabot/nuget/nuget-7c59186afd               stale (use 'git remote prune' to remove)
+  Local branch configured for 'git pull':
+    main merges with remote main
+  Local ref configured for 'git push':
+    main pushes to main (up to date)
+
+real	0m0.315s
+user	0m0.104s
+sys	0m0.021s
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+CONTAINER ID  IMAGE                                    COMMAND     CREATED         STATUS                   PORTS                     NAMES
+86dfdc42eb8e  docker.io/library/postgres:18-alpine     postgres    54 seconds ago  Up 54 seconds (healthy)  127.0.0.1:5433->5432/tcp  myblazorplayground_postgres_1
+c3460aafbeff  localhost/myblazorplayground-web:latest              53 seconds ago  Up 54 seconds (healthy)  127.0.0.1:8090->8080/tcp  myblazorplayground_web_1
+CONTAINER ID  IMAGE                                    COMMAND               CREATED         STATUS         PORTS       NAMES
+53164c9161e1  docker.io/cloudflare/cloudflared:latest  tunnel --no-autou...  45 seconds ago  Up 46 seconds              myblazorplayground-tunnel
+[instance] site: ready at http://127.0.0.1:8090
+[instance] warning: tunnel: https://byte-dui-produced-frequency.trycloudflare.com (could not reach it from here)
+NEXT                        LEFT LAST                              PASSED UNIT                              ACTIVATES                          
+Wed 2026-12-23 04:30:00 EST  18h Tue 2026-12-22 04:30:02 EST 5h 21min ago myblazorplayground-instance.timer myblazorplayground-instance.service
+
+1 timers listed.
+[instance] warning: the last timer run failed: journalctl --user -u myblazorplayground-instance.service -n 50
+
+real	0m0.981s
+user	0m0.681s
+sys	0m0.219s
+kushal@virginia:~/src/dotnet/myblazorplayground$ systemctl --user status myblazorplayground-instance.service; podman logs --tail 100 myblazorplayground_web_1; podman logs --tail 30 myblazorplayground-tunnel; journalctl --user -u myblazorplayground-instance.service --since today
+× myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up
+     Loaded: loaded (/home/kushal/.config/systemd/user/myblazorplayground-instance.service; static)
+     Active: failed (Result: exit-code) since Tue 2026-12-22 04:32:17 EST; 5h 19min ago
+ Invocation: b34c12aa09424ba5a52d348876f57ec0
+TriggeredBy: ● myblazorplayground-instance.timer
+    Process: 3222878 ExecStart=/usr/bin/env bash /home/kushal/src/dotnet/myblazorplayground/scripts/instance.sh up (code=exited, status=125)
+   Main PID: 3222878 (code=exited, status=125)
+   Mem peak: 1.3G
+        CPU: 1min 26.608s
+
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.674390295 -0500 EST m=+0.172597171 container died 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgres:>
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.735526975 -0500 EST m=+0.233733873 container died 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygroun>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, com.docker.compose.service=web, io.podman.compose.config-hash=9ae946d23971460e46de35>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.162883455 -0500 EST m=+0.661090329 container cleanup 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgr>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.186404213 -0500 EST m=+0.684611087 container cleanup 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygr>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, org.opencontainers.image.created=2026-12-15T14:29:49.454778+00:00, org.opencontainer>
+Dec 22 04:32:17 virginia podman[3227986]: 2026-12-22 04:32:17.402911207 -0500 EST m=+0.204189496 container remove 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygro>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          )
+Dec 22 04:32:17 virginia env[3227986]: Error: container 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 has dependent containers which must be removed before it: 9ed11cf33ab9cf93e25617440c747b85>
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Main process exited, code=exited, status=125/n/a
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Failed with result 'exit-code'.
+Dec 22 04:32:17 virginia systemd[933]: Failed to start myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up.
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Consumed 1min 26.608s CPU time, 1.3G memory peak.
+info: MyBlazorPlayground.Web.Chaos.Storage.BoardLoader[1456235316]
+      Loaded 7 board messages
+info: MyBlazorPlayground.Web.Chaos.Storage.SlotLoader[1456235316]
+      Loaded 560 slot spins
+info: MyBlazorPlayground.Web.Chaos.Storage.LatencyLoader[1456235316]
+      Loaded 88 latency runs
+info: MyBlazorPlayground.Web.Chaos.Storage.CanvasLoader[1456235316]
+      Loaded 50 canvas strokes
+info: MyBlazorPlayground.Web.Chaos.Storage.PostcardLoader[1456235316]
+      Loaded the newest postcard: True
+info: MyBlazorPlayground.Web.Nest.NestLoader[1456235316]
+      Loaded 69 home entries (0 deleted, 0 unreadable)
+warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+2026-12-22T14:50:54Z WRN The user running cloudflared process has a GID (group ID) that is not within ping_group_range. You might need to add that user to a group within that range, or instead update the range to encompass a group the user is already in by modifying /proc/sys/net/ipv4/ping_group_range. Otherwise cloudflared will not be able to ping this network error="Group ID 65532 is not between ping group 65534 to 65534"
+2026-12-22T14:50:54Z WRN ICMP proxy feature is disabled error="cannot create ICMPv4 proxy: Group ID 65532 is not between ping group 65534 to 65534 nor ICMPv6 proxy: bind: invalid argument"
+2026-12-22T14:50:54Z INF ICMP proxy will use 192.168.0.76 as source for IPv4
+2026-12-22T14:50:54Z INF ICMP proxy will use fe80::ded8:58d:dffa:5338 in zone enp1s0 as source for IPv6
+2026-12-22T14:50:54Z INF Starting metrics server on 127.0.0.1:20290/metrics
+2026-12-22T14:50:54Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.192.107
+2026/12/22 14:50:54 failed to sufficiently increase receive buffer size (was: 208 kiB, wanted: 7168 kiB, got: 416 kiB). See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+2026-12-22T14:50:54Z INF Registered tunnel connection connIndex=0 connection=459337bf-c5cc-4409-97a0-0443243c0076 event=0 ip=198.41.192.107 key_exchange=X25519MLKEM768 location=iad10 protocol=quic signature_algorithm=ECDSA
+2026-12-22T14:51:00Z INF +-------------------------------------------------------------------------------------+
+2026-12-22T14:51:00Z INF |                               CONNECTIVITY PRE-CHECKS                               |
+2026-12-22T14:51:00Z INF +-------------------------------------------------------------------------------------+
+2026-12-22T14:51:00Z INF |  COMPONENT         TARGET                     STATUS  DETAILS                       |
+2026-12-22T14:51:00Z INF |  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully     |
+2026-12-22T14:51:00Z INF |  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully     |
+2026-12-22T14:51:00Z INF |  UDP Connectivity  region1.v2.argotunnel.com  PASS    QUIC connection successful    |
+2026-12-22T14:51:00Z INF |  UDP Connectivity  region2.v2.argotunnel.com  PASS    QUIC connection successful    |
+2026-12-22T14:51:00Z INF |  TCP Connectivity  region1.v2.argotunnel.com  PASS    HTTP/2 connection successful  |
+2026-12-22T14:51:00Z INF |  TCP Connectivity  region2.v2.argotunnel.com  PASS    HTTP/2 connection successful  |
+2026-12-22T14:51:00Z INF |  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable              |
+2026-12-22T14:51:00Z INF |                                                                                     |
+2026-12-22T14:51:00Z INF |  SUMMARY: Environment is healthy. cloudflared will use 'quic' as primary protocol.  |
+2026-12-22T14:51:00Z INF +-------------------------------------------------------------------------------------+
+2026-12-22T14:51:00Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 status=pass target=region1.v2.argotunnel.com
+2026-12-22T14:51:00Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 status=pass target=region2.v2.argotunnel.com
+2026-12-22T14:51:00Z INF precheck component="UDP Connectivity" details="QUIC connection successful" run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 status=pass target=region1.v2.argotunnel.com
+2026-12-22T14:51:00Z INF precheck component="UDP Connectivity" details="QUIC connection successful" run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 status=pass target=region2.v2.argotunnel.com
+2026-12-22T14:51:00Z INF precheck component="TCP Connectivity" details="HTTP/2 connection successful" run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 status=pass target=region1.v2.argotunnel.com
+2026-12-22T14:51:00Z INF precheck component="TCP Connectivity" details="HTTP/2 connection successful" run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 status=pass target=region2.v2.argotunnel.com
+2026-12-22T14:51:00Z INF precheck component="Cloudflare API" details="API is reachable" run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 status=pass target=api.cloudflare.com:443
+2026-12-22T14:51:00Z INF precheck complete hard_fail=false run_id=2027f86c-3119-4d6c-b929-0545808f3ba2 suggested_protocol=quic
+Dec 22 04:30:02 virginia systemd[933]: Starting myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up...
+Dec 22 04:30:02 virginia env[3222889]: [instance] checking the registries for newer images
+Dec 22 04:30:25 virginia podman[3222907]: 2026-12-22 04:30:25.428109915 -0500 EST m=+23.225982051 image pull 36bce7ae5ef2bdb0ff779f080eb63274676214157735d255c8eb36aec1ea74a3 mcr.microsoft.com/dotnet/sdk:11.0
+Dec 22 04:30:26 virginia podman[3223404]: 2026-12-22 04:30:26.119091729 -0500 EST m=+0.675461032 image pull 884dac4477677750c912d180e63ed5ebfc3377e3b4c9138faafa97b687a799fa mcr.microsoft.com/dotnet/aspnet:11.0
+Dec 22 04:30:26 virginia podman[3223421]: 2026-12-22 04:30:26.915304594 -0500 EST m=+0.781935887 image pull 96e70050ecedded9e86cbb93b661c97de0244f9f871b2589bb0722cde38fbc7e docker.io/cloudflare/cloudflared:latest
+Dec 22 04:30:27 virginia env[3223453]: Trying to pull docker.io/library/postgres:18-alpine...
+Dec 22 04:30:27 virginia env[3223453]: Getting image source signatures
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:825740e4b121c2a2cb5cb890d680797458227e100f41e3bd086a25c14f97e6b2
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:574c1d5ba9b802e1b1680f9f3c209a43c8837f6637696d30e2f3bcf075fa2938
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:ad69d16e960556f9eda186ab9ce9b23de4b7443eea914c7db81656b438a4e3f3
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:1de743a9c557f1a804bce537102a34fb96c41bb41c4c20a8ea8f85f58c56025d
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:bc1158b21424c455a8570d0800f6994a6679a70ae0c8a31a7a39ac9711739612
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:a7a378b9e450af8cb0f36782f0e5a428bc2b0fdfc5bd45c454d866f368aa26b5
+Dec 22 04:30:27 virginia env[3223453]: Copying blob sha256:d4ce4616af0fed18c9362f1d3fc1b913e71e3d6f4256631af4a131d64e90010e
+Dec 22 04:30:27 virginia env[3223453]: Copying config sha256:3489980cd9c3fb65e251bedfaf4d04da2c088b63580c2c161c03bca50c589938
+Dec 22 04:30:27 virginia env[3223453]: Writing manifest to image destination
+Dec 22 04:30:27 virginia podman[3223453]: 2026-12-22 04:30:27.898368139 -0500 EST m=+0.710785393 image pull 3489980cd9c3fb65e251bedfaf4d04da2c088b63580c2c161c03bca50c589938 docker.io/library/postgres:18-alpine
+Dec 22 04:30:27 virginia env[3222889]: [instance] building the web image
+Dec 22 04:30:28 virginia env[3223488]: [1/2] STEP 1/10: FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+Dec 22 04:30:28 virginia env[3223488]: [1/2] STEP 2/10: WORKDIR /source
+Dec 22 04:30:28 virginia env[3223488]: --> d72915bea15b
+Dec 22 04:30:28 virginia env[3223488]: [1/2] STEP 3/10: COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
+Dec 22 04:30:29 virginia env[3223488]: --> 6b8aaf2a8ed5
+Dec 22 04:30:29 virginia env[3223488]: [1/2] STEP 4/10: COPY src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj src/MyBlazorPlayground.Domain/
+Dec 22 04:30:29 virginia env[3223488]: --> 6bfde5f7b247
+Dec 22 04:30:29 virginia env[3223488]: [1/2] STEP 5/10: COPY src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj src/MyBlazorPlayground.Data/
+Dec 22 04:30:30 virginia env[3223488]: --> 9a0083340c18
+Dec 22 04:30:30 virginia env[3223488]: [1/2] STEP 6/10: COPY src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj src/MyBlazorPlayground.Web/
+Dec 22 04:30:30 virginia env[3223488]: --> 9a65c517a277
+Dec 22 04:30:30 virginia env[3223488]: [1/2] STEP 7/10: RUN dotnet restore src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj
+Dec 22 04:30:38 virginia env[3224174]:   Determining projects to restore...
+Dec 22 04:30:44 virginia env[3224174]:   Restored /source/src/MyBlazorPlayground.Domain/MyBlazorPlayground.Domain.csproj (in 536 ms).
+Dec 22 04:30:47 virginia env[3224174]:   Restored /source/src/MyBlazorPlayground.Data/MyBlazorPlayground.Data.csproj (in 3.75 sec).
+Dec 22 04:30:47 virginia env[3224174]:   Restored /source/src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj (in 3.75 sec).
+Dec 22 04:30:48 virginia env[3223488]: --> 5c8700c8b094
+Dec 22 04:30:48 virginia env[3223488]: [1/2] STEP 8/10: COPY src/ src/
+Dec 22 04:30:49 virginia env[3223488]: --> fb88786ea646
+Dec 22 04:30:49 virginia env[3223488]: [1/2] STEP 9/10: ARG SOURCE_REVISION=
+Dec 22 04:30:49 virginia env[3223488]: --> a6bf84b4ed6a
+Dec 22 04:30:49 virginia env[3223488]: [1/2] STEP 10/10: RUN dotnet publish src/MyBlazorPlayground.Web/MyBlazorPlayground.Web.csproj         --configuration Release         --no-restore         --output /app    >
+Dec 22 04:31:10 virginia env[3224925]:   MyBlazorPlayground.Domain -> /source/src/MyBlazorPlayground.Domain/bin/Release/net11.0/MyBlazorPlayground.Domain.dll
+Dec 22 04:31:16 virginia env[3224925]:   MyBlazorPlayground.Data -> /source/src/MyBlazorPlayground.Data/bin/Release/net11.0/MyBlazorPlayground.Data.dll
+Dec 22 04:31:34 virginia env[3224925]:   MyBlazorPlayground.Web -> /source/src/MyBlazorPlayground.Web/bin/Release/net11.0/MyBlazorPlayground.Web.dll
+Dec 22 04:31:58 virginia env[3224925]:   MyBlazorPlayground.Web -> /app/
+Dec 22 04:32:00 virginia env[3223488]: --> 90a6961a287b
+Dec 22 04:32:00 virginia env[3223488]: [2/2] STEP 1/9: FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+Dec 22 04:32:00 virginia env[3223488]: [2/2] STEP 2/9: WORKDIR /app
+Dec 22 04:32:00 virginia env[3223488]: --> 44eeef5e52b2
+Dec 22 04:32:00 virginia env[3223488]: [2/2] STEP 3/9: RUN apt-get update     && apt-get install -y --no-install-recommends tzdata curl     && rm -rf /var/lib/apt/lists/*
+Dec 22 04:32:01 virginia env[3226839]: Get:1 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:2 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:3 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:4 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages [1874 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:6 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 Packages [189 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:7 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 Packages [352 kB]
+Dec 22 04:32:01 virginia env[3226839]: Get:8 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages [20.1 MB]
+Dec 22 04:32:01 virginia env[3226839]: Get:9 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Packages [779 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:10 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages [1345 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:11 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Packages [1023 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:12 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 Packages [977 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 Packages [40.9 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:14 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 Packages [3308 B]
+Dec 22 04:32:02 virginia env[3226839]: Get:15 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 Packages [840 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:16 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 Packages [54.1 kB]
+Dec 22 04:32:02 virginia env[3226839]: Get:17 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages [1061 kB]
+Dec 22 04:32:04 virginia env[3226839]: Fetched 29.2 MB in 3s (9179 kB/s)
+Dec 22 04:32:05 virginia env[3226839]: Reading package lists...
+Dec 22 04:32:07 virginia env[3226839]: Reading package lists...
+Dec 22 04:32:07 virginia env[3226839]: Building dependency tree...
+Dec 22 04:32:07 virginia env[3226839]: Reading state information...
+Dec 22 04:32:07 virginia env[3226839]: tzdata is already the newest version (2026f-0ubuntu0.26.04.1).
+Dec 22 04:32:07 virginia env[3226839]: Solving dependencies...
+Dec 22 04:32:07 virginia env[3226839]: The following additional packages will be installed:
+Dec 22 04:32:07 virginia env[3226839]:   libbrotli1 libcurl4t64 libffi8 libgnutls30t64 libgssapi-krb5-2
+Dec 22 04:32:07 virginia env[3226839]:   libhogweed6t64 libidn2-0 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+Dec 22 04:32:07 virginia env[3226839]:   libldap-common libldap2 libnettle8t64 libnghttp2-14 libp11-kit0 libpsl5t64
+Dec 22 04:32:07 virginia env[3226839]:   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+Dec 22 04:32:07 virginia env[3226839]:   libunistring5
+Dec 22 04:32:07 virginia env[3226839]: Suggested packages:
+Dec 22 04:32:07 virginia env[3226839]:   gnutls-bin krb5-doc krb5-user
+Dec 22 04:32:07 virginia env[3226839]: Recommended packages:
+Dec 22 04:32:07 virginia env[3226839]:   bash-completion krb5-locales publicsuffix libsasl2-modules
+Dec 22 04:32:07 virginia env[3226839]: The following NEW packages will be installed:
+Dec 22 04:32:07 virginia env[3226839]:   curl libbrotli1 libcurl4t64 libffi8 libgnutls30t64 libgssapi-krb5-2
+Dec 22 04:32:07 virginia env[3226839]:   libhogweed6t64 libidn2-0 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+Dec 22 04:32:07 virginia env[3226839]:   libldap-common libldap2 libnettle8t64 libnghttp2-14 libp11-kit0 libpsl5t64
+Dec 22 04:32:07 virginia env[3226839]:   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+Dec 22 04:32:07 virginia env[3226839]:   libunistring5
+Dec 22 04:32:07 virginia env[3226839]: 0 upgraded, 24 newly installed, 0 to remove and 0 not upgraded.
+Dec 22 04:32:07 virginia env[3226839]: Need to get 4780 kB of archives.
+Dec 22 04:32:07 virginia env[3226839]: After this operation, 14.2 MB of additional disk space will be used.
+Dec 22 04:32:07 virginia env[3226839]: Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libffi8 amd64 3.5.2-4 [26.3 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64 libnettle8t64 amd64 3.10.2-1 [185 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:3 http://archive.ubuntu.com/ubuntu resolute/main amd64 libhogweed6t64 amd64 3.10.2-1 [201 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:4 http://archive.ubuntu.com/ubuntu resolute/main amd64 libunistring5 amd64 1.3-2build1 [610 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 libidn2-0 amd64 2.3.8-4build1 [67.6 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:6 http://archive.ubuntu.com/ubuntu resolute/main amd64 libp11-kit0 amd64 0.26.2-2 [313 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:7 http://archive.ubuntu.com/ubuntu resolute/main amd64 libtasn1-6 amd64 4.21.0-2 [45.3 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libgnutls30t64 amd64 3.8.12-2ubuntu1.1 [1029 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:9 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libkrb5support0 amd64 1.22.1-2ubuntu4.4 [35.1 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:10 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libk5crypto3 amd64 1.22.1-2ubuntu4.4 [82.0 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:11 http://archive.ubuntu.com/ubuntu resolute/main amd64 libkeyutils1 amd64 1.6.3-6ubuntu3 [10.6 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:12 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libkrb5-3 amd64 1.22.1-2ubuntu4.4 [361 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libgssapi-krb5-2 amd64 1.22.1-2ubuntu4.4 [147 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:14 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libnghttp2-14 amd64 1.68.0-2ubuntu0.3 [71.2 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:15 http://archive.ubuntu.com/ubuntu resolute/main amd64 libpsl5t64 amd64 0.21.2-1.1build2 [59.5 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:16 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libbrotli1 amd64 1.2.0-3ubuntu0.1 [343 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:17 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9ubuntu3.1 [18.5 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:18 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9ubuntu3.1 [54.0 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:19 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libldap-common all 2.6.13+dfsg-0ubuntu0.26.04.1 [25.8 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:20 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libldap2 amd64 2.6.13+dfsg-0ubuntu0.26.04.1 [194 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:21 http://archive.ubuntu.com/ubuntu resolute/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-3 [59.0 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:22 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libssh2-1t64 amd64 1.11.1-1ubuntu0.26.04.4 [138 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:23 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libcurl4t64 amd64 8.18.0-1ubuntu2.9 [431 kB]
+Dec 22 04:32:08 virginia env[3226839]: Get:24 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 curl amd64 8.18.0-1ubuntu2.9 [272 kB]
+Dec 22 04:32:09 virginia env[3226839]: debconf: unable to initialize frontend: Dialog
+Dec 22 04:32:09 virginia env[3226839]: debconf: (TERM is not set, so the dialog frontend is not usable.)
+Dec 22 04:32:09 virginia env[3226839]: debconf: falling back to frontend: Readline
+Dec 22 04:32:09 virginia env[3226839]: debconf: unable to initialize frontend: Readline
+Dec 22 04:32:09 virginia env[3226839]: debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.>
+Dec 22 04:32:09 virginia env[3226839]: debconf: falling back to frontend: Teletype
+Dec 22 04:32:09 virginia env[3226839]: debconf: unable to initialize frontend: Teletype
+Dec 22 04:32:09 virginia env[3226839]: debconf: (This frontend requires a controlling tty.)
+Dec 22 04:32:09 virginia env[3226839]: debconf: falling back to frontend: Noninteractive
+Dec 22 04:32:10 virginia env[3226839]: Fetched 4780 kB in 1s (4199 kB/s)
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libffi8:amd64.
+Dec 22 04:32:10 virginia env[3226839]: [613B blob data]
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../00-libffi8_3.5.2-4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libffi8:amd64 (3.5.2-4) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libnettle8t64:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../01-libnettle8t64_3.10.2-1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libnettle8t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libhogweed6t64:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../02-libhogweed6t64_3.10.2-1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libhogweed6t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libunistring5:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../03-libunistring5_1.3-2build1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libunistring5:amd64 (1.3-2build1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libidn2-0:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../04-libidn2-0_2.3.8-4build1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libidn2-0:amd64 (2.3.8-4build1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libp11-kit0:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../05-libp11-kit0_0.26.2-2_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libp11-kit0:amd64 (0.26.2-2) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libtasn1-6:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../06-libtasn1-6_4.21.0-2_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libtasn1-6:amd64 (4.21.0-2) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libgnutls30t64:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../07-libgnutls30t64_3.8.12-2ubuntu1.1_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libgnutls30t64:amd64 (3.8.12-2ubuntu1.1) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libkrb5support0:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../08-libkrb5support0_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libkrb5support0:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libk5crypto3:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../09-libk5crypto3_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libk5crypto3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libkeyutils1:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../10-libkeyutils1_1.6.3-6ubuntu3_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libkeyutils1:amd64 (1.6.3-6ubuntu3) ...
+Dec 22 04:32:10 virginia env[3226839]: Selecting previously unselected package libkrb5-3:amd64.
+Dec 22 04:32:10 virginia env[3226839]: Preparing to unpack .../11-libkrb5-3_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:10 virginia env[3226839]: Unpacking libkrb5-3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libgssapi-krb5-2:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../12-libgssapi-krb5-2_1.22.1-2ubuntu4.4_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libgssapi-krb5-2:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libnghttp2-14:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../13-libnghttp2-14_1.68.0-2ubuntu0.3_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libnghttp2-14:amd64 (1.68.0-2ubuntu0.3) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libpsl5t64:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../14-libpsl5t64_0.21.2-1.1build2_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libpsl5t64:amd64 (0.21.2-1.1build2) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libbrotli1:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../15-libbrotli1_1.2.0-3ubuntu0.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libbrotli1:amd64 (1.2.0-3ubuntu0.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libsasl2-modules-db:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../16-libsasl2-modules-db_2.1.28+dfsg1-9ubuntu3.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libsasl2-2:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../17-libsasl2-2_2.1.28+dfsg1-9ubuntu3.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libldap-common.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../18-libldap-common_2.6.13+dfsg-0ubuntu0.26.04.1_all.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libldap-common (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libldap2:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../19-libldap2_2.6.13+dfsg-0ubuntu0.26.04.1_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libldap2:amd64 (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package librtmp1:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../20-librtmp1_2.4+20151223.gitfa8646d.1-3_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-3) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libssh2-1t64:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../21-libssh2-1t64_1.11.1-1ubuntu0.26.04.4_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libssh2-1t64:amd64 (1.11.1-1ubuntu0.26.04.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package libcurl4t64:amd64.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../22-libcurl4t64_8.18.0-1ubuntu2.9_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Selecting previously unselected package curl.
+Dec 22 04:32:11 virginia env[3226839]: Preparing to unpack .../23-curl_8.18.0-1ubuntu2.9_amd64.deb ...
+Dec 22 04:32:11 virginia env[3226839]: Unpacking curl (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libkeyutils1:amd64 (1.6.3-6ubuntu3) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libbrotli1:amd64 (1.2.0-3ubuntu0.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libnghttp2-14:amd64 (1.68.0-2ubuntu0.3) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libldap-common (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libkrb5support0:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libnettle8t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libunistring5:amd64 (1.3-2build1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libk5crypto3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9ubuntu3.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libffi8:amd64 (3.5.2-4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libhogweed6t64:amd64 (3.10.2-1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libtasn1-6:amd64 (4.21.0-2) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libkrb5-3:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libssh2-1t64:amd64 (1.11.1-1ubuntu0.26.04.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libldap2:amd64 (2.6.13+dfsg-0ubuntu0.26.04.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libidn2-0:amd64 (2.3.8-4build1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libp11-kit0:amd64 (0.26.2-2) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libgssapi-krb5-2:amd64 (1.22.1-2ubuntu4.4) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libgnutls30t64:amd64 (3.8.12-2ubuntu1.1) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libpsl5t64:amd64 (0.21.2-1.1build2) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-3) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Setting up curl (8.18.0-1ubuntu2.9) ...
+Dec 22 04:32:11 virginia env[3226839]: Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+Dec 22 04:32:12 virginia env[3223488]: --> 85ba0a1b6e7b
+Dec 22 04:32:12 virginia env[3223488]: [2/2] STEP 4/9: COPY --from=build /app .
+Dec 22 04:32:14 virginia env[3223488]: --> 72f85ead13c4
+Dec 22 04:32:14 virginia env[3223488]: [2/2] STEP 5/9: ENV ASPNETCORE_URLS=http://+:8080     ASPNETCORE_ENVIRONMENT=Production     DOTNET_EnableDiagnostics=0
+Dec 22 04:32:14 virginia env[3223488]: --> d8e5290cb76b
+Dec 22 04:32:14 virginia env[3223488]: [2/2] STEP 6/9: EXPOSE 8080
+Dec 22 04:32:14 virginia env[3223488]: --> 5ade77a30d50
+Dec 22 04:32:14 virginia env[3223488]: [2/2] STEP 7/9: USER $APP_UID
+Dec 22 04:32:15 virginia env[3223488]: --> 892fb45c394f
+Dec 22 04:32:15 virginia env[3223488]: [2/2] STEP 8/9: HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=8 CMD curl -fsS http://127.0.0.1:8080/health/ready || exit 1
+Dec 22 04:32:15 virginia env[3223488]: --> 97a21c398e9b
+Dec 22 04:32:15 virginia env[3223488]: [2/2] STEP 9/9: ENTRYPOINT ["dotnet", "MyBlazorPlayground.Web.dll"]
+Dec 22 04:32:15 virginia env[3223488]: [2/2] COMMIT localhost/myblazorplayground-web:latest
+Dec 22 04:32:15 virginia env[3223488]: --> b4f897b6e866
+Dec 22 04:32:15 virginia env[3223488]: Successfully tagged localhost/myblazorplayground-web:latest
+Dec 22 04:32:15 virginia env[3223488]: b4f897b6e8666a01781116584520b64b9e97cd187c547c57a7b232e6e59de210
+Dec 22 04:32:15 virginia podman[3223488]: 2026-12-22 04:32:15.611007037 -0500 EST m=+107.408147957 image build  b4f897b6e8666a01781116584520b64b9e97cd187c547c57a7b232e6e59de210
+Dec 22 04:32:16 virginia env[3222889]: [instance] recreating postgres and web (newer image for: web)
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.674390295 -0500 EST m=+0.172597171 container died 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgres:>
+Dec 22 04:32:16 virginia podman[3227914]: 2026-12-22 04:32:16.735526975 -0500 EST m=+0.233733873 container died 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygroun>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, com.docker.compose.service=web, io.podman.compose.config-hash=9ae946d23971460e46de35>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.162883455 -0500 EST m=+0.661090329 container cleanup 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 (image=docker.io/library/postgr>
+Dec 22 04:32:17 virginia podman[3227914]: 2026-12-22 04:32:17.186404213 -0500 EST m=+0.684611087 container cleanup 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygr>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          , com.docker.compose.project.working_dir=/home/kushal/src/dotnet/myblazorplayground, org.opencontainers.image.created=2026-12-15T14:29:49.454778+00:00, org.opencontainer>
+Dec 22 04:32:17 virginia podman[3227986]: 2026-12-22 04:32:17.402911207 -0500 EST m=+0.204189496 container remove 9ed11cf33ab9cf93e25617440c747b85c762ec02f0e052a66a36d710359107bd (image=localhost/myblazorplaygro>
+                                          
+                                          Ubuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.
+                                          It is the world's most popular operating system across public clouds and OpenStack clouds.
+                                          It is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.
+                                          Fast, secure and simple, Ubuntu powers millions of PCs worldwide.
+                                          )
+Dec 22 04:32:17 virginia env[3227986]: Error: container 8afce0a34a294d2d8d1291ec6b66dcda3ae34d1c3022efd85ba689bdd7782290 has dependent containers which must be removed before it: 9ed11cf33ab9cf93e25617440c747b85>
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Main process exited, code=exited, status=125/n/a
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Failed with result 'exit-code'.
+Dec 22 04:32:17 virginia systemd[933]: Failed to start myblazorplayground-instance.service - my blazor playground: pull newer images, rebuild and keep the site up.
+Dec 22 04:32:17 virginia systemd[933]: myblazorplayground-instance.service: Consumed 1min 26.608s CPU time, 1.3G memory peak.
+kushal@virginia:~/src/dotnet/myblazorplayground$ exit
+logout
+Connection to virginia closed.
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ 
