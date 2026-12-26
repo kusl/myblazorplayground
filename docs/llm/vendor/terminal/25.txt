@@ -1,0 +1,7 @@
+kushal@fedora:~/src/dotnet/myblazorplayground$ cd ~/src/dotnet/myblazorplayground/; time git apply ~/Downloads/myblazorplayground-bridge.patch
+
+real	0m0.020s
+user	0m0.000s
+sys	0m0.008s
+kushal@fedora:~/src/dotnet/myblazorplayground$ 
+
