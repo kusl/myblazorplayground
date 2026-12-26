@@ -38,7 +38,7 @@ if (( use_db )) && [[ -z "${PLAYGROUND_TEST_DATABASE:-}" ]]; then
     container="myblazorplayground-test-db-$$"
     step "Starting a throwaway PostgreSQL"
     "$ENGINE" run -d --rm --name "$container" -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 \
-        "${TEST_POSTGRES_IMAGE:-docker.io/library/postgres:18-alpine}" >/dev/null
+        "${TEST_POSTGRES_IMAGE:-docker.io/library/postgres:19-alpine}" >/dev/null
     host_port="$("$ENGINE" port "$container" 5432/tcp | head -n 1 | sed 's/.*://')"
     for _ in $(seq 1 60); do
         "$ENGINE" exec "$container" pg_isready -U postgres >/dev/null 2>&1 && break

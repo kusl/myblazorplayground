@@ -79,3 +79,32 @@ http_status() {
         wget -S -O /dev/null -T 10 --tries=1 "$1" 2>&1 | awk '$1 ~ /^HTTP\// { code = $2 } END { print code ? code : "000" }'
     fi
 }
+
+own_scope() {
+    if [[ -z "${OWN_SCOPE:-}" ]]; then
+        OWN_SCOPE=0
+        if [[ "$ENGINE" == podman ]] && command -v systemd-run >/dev/null 2>&1 \
+            && systemctl --user show-environment >/dev/null 2>&1; then
+            OWN_SCOPE=1
+        fi
+    fi
+    (( OWN_SCOPE ))
+}
+
+detached() {
+    if own_scope; then
+        systemd-run --user --scope --quiet --collect -- "$@"
+    else
+        "$@"
+    fi
+}
+
+compose_container() {
+    "$ENGINE" ps -aq \
+        --filter "label=com.docker.compose.project=${PROJECT}" \
+        --filter "label=com.docker.compose.service=$1" | awk 'NR == 1'
+}
+
+running() {
+    [[ "$("$ENGINE" inspect -f '{{.State.Running}}' "$1" 2>/dev/null || true)" == "true" ]]
+}

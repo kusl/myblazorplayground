@@ -1,0 +1,68 @@
+@page "/bridge"
+@using MyBlazorPlayground.Data.Bridge
+@using MyBlazorPlayground.Domain.Files
+@inject IBridgeRelay Relay
+@inject Microsoft.Extensions.Options.IOptions<SiteOptions> Site
+
+<PageTitle>Bridge</PageTitle>
+
+<h1>Bridge</h1>
+<p class="lede">A meeting point for apps. An app leaves records here, and other copies of the same app pick them up later, so two people can exchange things without being near each other or online at the same time.</p>
+
+<p class="warning">Everything on the bridge is public. Anyone can read it and anyone can add to it, without an account. Apps should ask before they send anything here, and must check what they receive.</p>
+
+<h2>Channels</h2>
+@if (_channels.Count == 0)
+{
+    <p class="empty">No channel is open right now.</p>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="stack">
+            <thead><tr><th>Channel</th><th>What it carries</th><th>Records</th><th>Space used</th></tr></thead>
+            <tbody>
+                @foreach (var channel in _channels)
+                {
+                    <tr>
+                        <td data-label="Channel"><code>@channel.Path</code></td>
+                        <td data-label="What it carries">@channel.Description</td>
+                        <td data-label="Records">@channel.RecordCount</td>
+                        <td data-label="Space used">@FileRules.Size(channel.UsedBytes) of @FileRules.Size(channel.CapacityBytes)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2>How it works</h2>
+<ul>
+    <li>A record is any small piece of data an app wants to share. This server does not look inside, so it works for any app and needs no change when an app adds a new kind of record.</li>
+    <li>A record's name is the SHA-256 of its contents. The same record sent by ten phones is stored once, and a record cannot be changed without its name changing.</li>
+    <li>An app asks for everything after the last record it saw, then sends what the server does not have. Interrupting that at any point loses nothing.</li>
+    <li>The bridge is a relay, not an archive. When a channel is full, its oldest records make room for new ones. Your own device keeps its copy.</li>
+    <li>This server cannot tell who wrote a record and does not claim to. Apps that care, such as Mesh Notes, sign their records and check the signature when they arrive.</li>
+</ul>
+
+<h2>When this server is away</h2>
+<p>It runs at home behind a Cloudflare quick tunnel, so its address changes and it is sometimes off. Apps are expected to carry on without it and catch up later. An app can find the current address in the <em>website</em> field of <a href="@Site.Value.SourceUrl">the source repository</a>, or use any other server that runs this code.</p>
+
+<h2>For app developers</h2>
+<ul>
+    <li><a href="bridge/client.md" data-enhance-nav="false">Client guide</a>: the whole protocol, the sync steps and the mistakes to avoid. Written to be given to Claude or another coding assistant as it is.</li>
+    <li><a href="bridge/openapi.json" data-enhance-nav="false">OpenAPI description</a>: the same endpoints for machines.</li>
+    <li><a href="bridge/vectors.json" data-enhance-nav="false">Test vectors</a>: record ids and encodings to test a client against.</li>
+    <li><a href="bridge/v1" data-enhance-nav="false">Live description</a>: this server's channels and limits as JSON.</li>
+</ul>
+<p>An administrator opens a channel for each app. Records removed by an administrator are refused if they are sent again; copies already on devices stay there.</p>
+
+@code {
+    private IReadOnlyList<BridgeChannel> _channels = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync() =>
+        _channels = (await Relay.ListAsync(HttpContext.RequestAborted)).Where(channel => channel.Enabled).ToList();
+}

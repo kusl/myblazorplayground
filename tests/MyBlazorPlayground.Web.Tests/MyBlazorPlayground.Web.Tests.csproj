@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <None Include="../fixtures/nest/*.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/MyBlazorPlayground.Web/wwwroot/bridge/*.json" LinkBase="bridge" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

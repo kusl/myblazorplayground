@@ -1,0 +1,106 @@
+@page "/admin/bridge"
+@attribute [Authorize(Policy = IdentityRegistration.AdministratorPolicy)]
+@using MyBlazorPlayground.Data.Bridge
+@using MyBlazorPlayground.Domain.Files
+@using MyBlazorPlayground.Web.Administration
+@inject BridgeStore Bridge
+
+<PageTitle>Bridge channels</PageTitle>
+
+<h1>Bridge channels</h1>
+<AdminTabs />
+
+<p class="lede">Each channel carries one kind of record for one app. <a href="bridge">The bridge page</a> explains how apps use them. Open a channel to change its limits, turn it off or remove a record.</p>
+
+<Notice Text="@_message" Error="@_error" />
+
+@if (_channels.Count == 0)
+{
+    <p class="empty">No channels yet.</p>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="stack">
+            <thead><tr><th>Channel</th><th>Records</th><th>Space used</th><th>Largest record</th><th>State</th></tr></thead>
+            <tbody>
+                @foreach (var channel in _channels)
+                {
+                    <tr>
+                        <td data-label="Channel"><a href="@($"admin/bridge/{channel.Path}")"><code>@channel.Path</code></a></td>
+                        <td data-label="Records">@channel.RecordCount</td>
+                        <td data-label="Space used">@FileRules.Size(channel.UsedBytes) of @FileRules.Size(channel.CapacityBytes)</td>
+                        <td data-label="Largest record">@FileRules.Size(channel.MaxRecordBytes)</td>
+                        <td data-label="State"><span class="badge">@(channel.Enabled ? "On" : "Off")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2>Open a channel</h2>
+<EditForm Model="Input" FormName="create-channel" OnSubmit="CreateAsync" Enhance class="form">
+    <div class="grid-fields">
+        <div class="field">
+            <label for="app">App</label>
+            <InputText id="app" @bind-Value="Input.App" placeholder="mesh-notes" spellcheck="false" autocapitalize="off" required />
+        </div>
+        <div class="field">
+            <label for="name">Channel</label>
+            <InputText id="name" @bind-Value="Input.Name" placeholder="records" spellcheck="false" autocapitalize="off" required />
+        </div>
+        <div class="field">
+            <label for="largest">Largest record (KiB)</label>
+            <InputNumber id="largest" @bind-Value="Input.MaxRecordKiB" min="1" max="4096" required />
+        </div>
+        <div class="field">
+            <label for="capacity">Capacity (MiB)</label>
+            <InputNumber id="capacity" @bind-Value="Input.CapacityMiB" min="1" max="65536" required />
+        </div>
+    </div>
+    <div class="field">
+        <label for="description">What it carries</label>
+        <InputText id="description" @bind-Value="Input.Description" maxlength="300" />
+    </div>
+    <div class="actions"><button type="submit">Open channel</button></div>
+</EditForm>
+
+@code {
+    private IReadOnlyList<BridgeChannel> _channels = [];
+    private string? _message;
+    private bool _error;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "create-channel")]
+    private ChannelForm Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new ChannelForm();
+        _channels = await Bridge.ListAsync(HttpContext.RequestAborted);
+    }
+
+    private async Task CreateAsync()
+    {
+        if (!Input.TryRead(Input.App, Input.Name, out var edit, out var problem))
+        {
+            (_message, _error) = (problem, true);
+            return;
+        }
+
+        var path = $"{edit.App}/{edit.Name}";
+        var audit = Audits.For(HttpContext.User.ToActor()!, "bridge-channel-opened", "bridge", path, $"Opened {path}");
+        if (!await Bridge.CreateAsync(edit, audit, HttpContext.RequestAborted))
+        {
+            (_message, _error) = ($"{path} already exists.", true);
+            return;
+        }
+
+        (_message, _error) = ($"{path} is open.", false);
+        Input = new ChannelForm();
+        _channels = await Bridge.ListAsync(HttpContext.RequestAborted);
+    }
+}

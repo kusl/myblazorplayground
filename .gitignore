@@ -1,6 +1,7 @@
 bin/
 obj/
 artifacts/
+backups/
 node_modules/
 TestResults/
 coverage/

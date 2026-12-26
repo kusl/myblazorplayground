@@ -20,6 +20,7 @@ db="$(env_value POSTGRES_DB playground)"
 port="$(env_value PLAYGROUND_DB_PORT 5433)"
 export ConnectionStrings__Playground="Host=127.0.0.1;Port=${port};Database=${db};Username=${user};Password=${password}"
 
+bash "$ROOT/scripts/postgres-upgrade.sh" >/dev/null
 log "starting postgres on 127.0.0.1:${port}"
 "${COMPOSE[@]}" up -d postgres
 

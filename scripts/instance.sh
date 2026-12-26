@@ -5,6 +5,7 @@
 #   scripts/instance.sh up [--no-build] [--no-pull] [--new-url]
 #                                                      pull newer images, build, start, open the tunnel, print the URL
 #   scripts/instance.sh url                            print the current public URL
+#   scripts/instance.sh homepage                       publish that URL on GitHub now (needs GITHUB_HOMEPAGE_REPO)
 #   scripts/instance.sh setup-code                     print the one-time code for /setup
 #   scripts/instance.sh status                         what is running and whether it answers (exit 1 if not)
 #   scripts/instance.sh logs [web|postgres|tunnel] [-f]
@@ -19,6 +20,9 @@
 # nothing changed) and recreates the containers when an image, compose.yaml or .env changed, or when the site is
 # running but not answering. A quick tunnel's URL changes whenever the tunnel restarts, which 'up' does only with
 # --new-url, when it is not running, when cloudflared changed or when Cloudflare reports the tunnel as gone.
+#
+# When compose.yaml names a newer PostgreSQL major version than the data, 'up' moves the data first
+# (scripts/postgres-upgrade.sh). If that fails, the site keeps running on the old version and 'up' exits 1.
 #
 
 set -euo pipefail
@@ -61,25 +65,6 @@ ensure_env
 WEB_PORT="$(env_value PLAYGROUND_WEB_PORT 8090)"
 TARGET="http://127.0.0.1:${WEB_PORT}"
 
-own_scope() {
-    if [[ -z "${OWN_SCOPE:-}" ]]; then
-        OWN_SCOPE=0
-        if [[ "$ENGINE" == podman ]] && command -v systemd-run >/dev/null 2>&1 \
-            && systemctl --user show-environment >/dev/null 2>&1; then
-            OWN_SCOPE=1
-        fi
-    fi
-    (( OWN_SCOPE ))
-}
-
-detached() {
-    if own_scope; then
-        systemd-run --user --scope --quiet --collect -- "$@"
-    else
-        "$@"
-    fi
-}
-
 image_id() {
     "$ENGINE" image inspect -f '{{.Id}}' "$1" 2>/dev/null || true
 }
@@ -106,12 +91,6 @@ pull_images() {
     "${COMPOSE[@]}" pull postgres >/dev/null || warn "could not check the postgres image; keeping the local copy."
 }
 
-compose_container() {
-    "$ENGINE" ps -aq \
-        --filter "label=com.docker.compose.project=${PROJECT}" \
-        --filter "label=com.docker.compose.service=$1" | awk 'NR == 1'
-}
-
 outdated_services() {
     local service id ref
     for service in postgres web; do
@@ -122,12 +101,8 @@ outdated_services() {
     done
 }
 
-running() {
-    [[ "$("$ENGINE" inspect -f '{{.State.Running}}' "$1" 2>/dev/null || true)" == "true" ]]
-}
-
 config_hash() {
-    cat "$ROOT/compose.yaml" "$ROOT/.env" | sha256sum | awk '{ print $1 }'
+    { cat "$ROOT/compose.yaml"; sed '/^GITHUB_HOMEPAGE_/d' "$ROOT/.env"; } | sha256sum | awk '{ print $1 }'
 }
 
 config_changed() {
@@ -153,11 +128,22 @@ remove_services() {
     done
     (( ${#ids[@]} )) || return 0
     "$ENGINE" stop -t 30 "${ids[@]}" >/dev/null 2>&1 || true
-    "$ENGINE" rm -f "${ids[@]}" >/dev/null
+    for id in "${ids[@]}"; do
+        "$ENGINE" rm -f "$id" >/dev/null
+    done
+}
+
+start_existing() {
+    local service id
+    for service in postgres web; do
+        id="$(compose_container "$service")"
+        [[ -n "$id" ]] || return 1
+        running "$id" || detached "$ENGINE" start "$id" >/dev/null
+    done
 }
 
 start_services() {
-    local reason="$1" service id present=0 missing=0
+    local reason="$1" service present=0 missing=0
     for service in postgres web; do
         if [[ -n "$(compose_container "$service")" ]]; then present=1; else missing=1; fi
     done
@@ -177,10 +163,7 @@ start_services() {
         detached "${COMPOSE[@]}" up -d postgres web
     else
         log "starting postgres and web"
-        for service in postgres web; do
-            id="$(compose_container "$service")"
-            running "$id" || detached "$ENGINE" start "$id" >/dev/null
-        done
+        start_existing
     fi
     mkdir -p "$STATE_DIR"
     config_hash >"$CONFIG_STAMP"
@@ -254,8 +237,76 @@ start_tunnel() {
     printf '%s\n' "$url"
 }
 
+github_api() {
+    local method="$1" url="https://api.github.com/repos/$2" token="$3" body="${4:-}"
+    local accept="Accept: application/vnd.github+json" agent="${PROJECT}-instance" config code=0
+    if command -v curl >/dev/null 2>&1; then
+        { [[ -z "$token" ]] || printf 'header = "Authorization: Bearer %s"\n' "$token"; } \
+            | curl -fsS --max-time 20 -K - -X "$method" -A "$agent" -H "$accept" ${body:+--data "$body"} "$url"
+    else
+        config="$(mktemp)"
+        [[ -z "$token" ]] || printf 'header = Authorization: Bearer %s\n' "$token" >"$config"
+        wget -q -O - -T 20 --tries=1 --config="$config" --method="$method" -U "$agent" --header="$accept" \
+            ${body:+--body-data="$body"} "$url" || code=$?
+        rm -f "$config"
+        return "$code"
+    fi
+}
+
+github_token() {
+    local token
+    token="$(env_value GITHUB_HOMEPAGE_TOKEN "")"
+    if [[ -z "$token" ]] && command -v gh >/dev/null 2>&1; then
+        token="$(gh auth token 2>/dev/null || true)"
+    fi
+    printf '%s' "$token"
+}
+
+homepage_in() {
+    grep -oE '"homepage": *("[^"]*"|null)' | sed -n '1s/^"homepage": *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p'
+}
+
+publish_homepage() {
+    local url="$1" repo token answer
+    repo="$(env_value GITHUB_HOMEPAGE_REPO "")"
+    [[ -n "$repo" ]] || return 0
+    if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+        warn "GITHUB_HOMEPAGE_REPO is not owner/repo; not publishing the URL."
+        return 0
+    fi
+    token="$(github_token)"
+    if answer="$(github_api GET "$repo" "$token" 2>/dev/null || github_api GET "$repo" "" 2>/dev/null)" \
+        && [[ "$(homepage_in <<<"$answer")" == "$url" ]]; then
+        log "github.com/${repo} already points at ${url}"
+    elif [[ -z "$token" ]]; then
+        warn "apps look for this site at github.com/${repo}; make sure its website is ${url}, or set GITHUB_HOMEPAGE_TOKEN in .env to have this done for you."
+    elif answer="$(github_api PATCH "$repo" "$token" "{\"homepage\":\"${url}\"}" 2>/dev/null)" \
+        && [[ "$(homepage_in <<<"$answer")" == "$url" ]]; then
+        log "github.com/${repo} now points at ${url}"
+    else
+        warn "GitHub did not accept the new website for ${repo} (offline, or the token lacks 'Administration: write'); set it to ${url} by hand."
+    fi
+    return 0
+}
+
 setup_code() {
     "${COMPOSE[@]}" logs web 2>&1 | grep -oE 'SETUP CODE: [A-Z0-9-]+' | tail -n 1 | sed 's/SETUP CODE: //' || true
+}
+
+psql_in() {
+    "${COMPOSE[@]}" exec -T postgres psql -qX -v ON_ERROR_STOP=1 -U "$1" -d "$2" "${@:3}"
+}
+
+restore_dump() {
+    local file="$1" user="$2" db="$3" incoming="${3}_incoming" outgoing="${3}_outgoing"
+    psql_in "$user" postgres -c "DROP DATABASE IF EXISTS \"$incoming\" WITH (FORCE)" -c "CREATE DATABASE \"$incoming\"" || return 1
+    "${COMPOSE[@]}" exec -T postgres pg_restore -U "$user" -d "$incoming" --no-owner --exit-on-error --single-transaction <"$file" || return 1
+    psql_in "$user" "$incoming" -c "DO \$\$ BEGIN IF to_regclass('bridge_channel') IS NOT NULL THEN UPDATE bridge_channel SET epoch = gen_random_uuid(); END IF; END \$\$" || return 1
+    psql_in "$user" postgres -c "DROP DATABASE IF EXISTS \"$outgoing\" WITH (FORCE)" \
+        -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$db'" -o /dev/null || return 1
+    psql_in "$user" postgres --single-transaction \
+        -c "ALTER DATABASE \"$db\" RENAME TO \"$outgoing\"" -c "ALTER DATABASE \"$incoming\" RENAME TO \"$db\"" || return 1
+    psql_in "$user" postgres -c "DROP DATABASE \"$outgoing\" WITH (FORCE)" || warn "the previous database is still there as ${outgoing}."
 }
 
 scheduled() {
@@ -328,18 +379,29 @@ case "$command" in
             if [[ "$ENGINE" == podman ]]; then export BUILDAH_FORMAT=docker; fi
             "${COMPOSE[@]}" build web
         fi
+        degraded=0
         reason=""
+        if upgraded="$(bash "$ROOT/scripts/postgres-upgrade.sh")"; then
+            [[ -n "$upgraded" ]] && reason="PostgreSQL was upgraded"
+        else
+            degraded=1
+        fi
         outdated="$(outdated_services | paste -sd ' ' -)"
-        if [[ -n "$outdated" ]]; then
+        if [[ -z "$reason" && -n "$outdated" ]]; then
             reason="newer image for: ${outdated}"
-        elif web_stuck; then
+        elif [[ -z "$reason" ]] && web_stuck; then
             reason="web is running but ${TARGET} does not answer"
         fi
-        start_services "$reason"
+        if (( degraded )); then
+            start_existing || die "the database could not be upgraded and there are no earlier containers to run."
+        else
+            start_services "$reason"
+        fi
         log "waiting for ${TARGET}/health/ready"
         wait_ready || { "${COMPOSE[@]}" logs --tail 60 web >&2 || true; die "the site did not become ready in ${READY_WAIT}s."; }
         (( fresh )) || ! tunnel_gone || fresh=1
         url="$(start_tunnel "$fresh")"
+        publish_homepage "$url"
         code="$(setup_code)"
         cat >&2 <<BANNER
 
@@ -354,6 +416,13 @@ $( [[ -n "$code" ]] && printf '  Setup code:  %s  (open %s/setup to create the f
 BANNER
         warn_if_unit_stale
         printf '%s\n' "$url"
+        (( ! degraded )) || die "the site runs on the old containers, because the database upgrade failed (see above). The next 'up' tries again."
+        ;;
+    homepage)
+        [[ -n "$(env_value GITHUB_HOMEPAGE_REPO "")" ]] || die "set GITHUB_HOMEPAGE_REPO=owner/repo in .env first."
+        url="$(tunnel_url)"
+        [[ -n "$url" ]] || die "no tunnel is running (try: $SELF up --no-build)."
+        publish_homepage "$url"
         ;;
     url)
         url="$(tunnel_url)"
@@ -422,8 +491,13 @@ BANNER
         user="$(env_value POSTGRES_USER playground)"
         db="$(env_value POSTGRES_DB playground)"
         "${COMPOSE[@]}" stop web
-        "${COMPOSE[@]}" exec -T postgres pg_restore -U "$user" -d "$db" --clean --if-exists --no-owner <"$file"
-        detached "${COMPOSE[@]}" start web
+        if restore_dump "$file" "$user" "$db"; then
+            detached "${COMPOSE[@]}" start web
+        else
+            psql_in "$user" postgres -c "DROP DATABASE IF EXISTS \"${db}_incoming\" WITH (FORCE)" || true
+            detached "${COMPOSE[@]}" start web
+            die "the restore failed; the database is as it was."
+        fi
         log "restored ${file}"
         ;;
     down)

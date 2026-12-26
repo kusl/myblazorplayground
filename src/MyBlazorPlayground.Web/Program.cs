@@ -1,3 +1,4 @@
+using MyBlazorPlayground.Web.Bridge;
 using MyBlazorPlayground.Web.Chaos;
 using MyBlazorPlayground.Web.Components;
 using MyBlazorPlayground.Web.Identity;
@@ -21,6 +22,7 @@ builder.Services
     .AddChaos(builder.Configuration)
     .AddNest(builder.Configuration)
     .AddWork(builder.Configuration)
+    .AddBridge(builder.Configuration)
     .AddScoped<TrashService>();
 
 var app = builder.Build();
@@ -38,6 +40,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseResponseCompression();
+app.UseCors();
 app.UseRateLimiter();
 app.UseWebSockets();
 app.UseHubGuard();
@@ -51,6 +54,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 app.MapChaos();
 app.MapAccountEndpoints();
 app.MapWorkEndpoints();
+app.MapBridge();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode(server =>

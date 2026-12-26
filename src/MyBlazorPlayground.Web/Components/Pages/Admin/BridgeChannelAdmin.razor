@@ -1,0 +1,214 @@
+@page "/admin/bridge/{App}/{Name}"
+@attribute [Authorize(Policy = IdentityRegistration.AdministratorPolicy)]
+@using MyBlazorPlayground.Data.Audit
+@using MyBlazorPlayground.Data.Bridge
+@using MyBlazorPlayground.Domain.Bridge
+@using MyBlazorPlayground.Domain.Files
+@using MyBlazorPlayground.Web.Administration
+@inject BridgeStore Bridge
+@inject LocalTime Clock
+
+<PageTitle>@App/@Name</PageTitle>
+
+<p class="crumbs"><a href="admin/bridge">Bridge channels</a> <span>/</span> <span>@App/@Name</span></p>
+<h1>@App/@Name</h1>
+<AdminTabs />
+
+<Notice Text="@_message" Error="@_error" />
+
+@if (_channel is null)
+{
+    <p class="empty">There is no such channel.</p>
+}
+else
+{
+    <p class="lede">@_channel.RecordCount records, @FileRules.Size(_channel.UsedBytes) of @FileRules.Size(_channel.CapacityBytes) used. The channel is @(_channel.Enabled ? "on" : "off").</p>
+
+    <EditForm Model="Input" FormName="edit-channel" OnSubmit="SaveAsync" Enhance class="form">
+        <div class="grid-fields">
+            <div class="field">
+                <label for="largest">Largest record (KiB)</label>
+                <InputNumber id="largest" @bind-Value="Input.MaxRecordKiB" min="1" max="4096" required />
+            </div>
+            <div class="field">
+                <label for="capacity">Capacity (MiB)</label>
+                <InputNumber id="capacity" @bind-Value="Input.CapacityMiB" min="1" max="65536" required />
+                <span class="hint">Lowering it drops the oldest records at once.</span>
+            </div>
+        </div>
+        <div class="field">
+            <label for="description">What it carries</label>
+            <InputText id="description" @bind-Value="Input.Description" maxlength="300" />
+        </div>
+        <div class="actions"><button type="submit">Save</button></div>
+    </EditForm>
+
+    <h2>Newest records</h2>
+    <p class="hint">Removing a record deletes it here and refuses it if an app sends it again. Devices that already have it keep it.</p>
+    @if (_records.Count == 0)
+    {
+        <p class="empty">Nothing here.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="stack">
+                <thead><tr><th>Received</th><th>Record</th><th>Size</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var record in _records)
+                    {
+                        var id = BridgeRules.FormatId(record.Id);
+                        <tr>
+                            <td data-label="Received">@Clock.Format(record.ReceivedAt)</td>
+                            <td data-label="Record"><a href="@($"bridge/v1/{App}/{Name}/records/{id}")" title="@id" data-enhance-nav="false"><code>@id[..16]…</code></a></td>
+                            <td data-label="Size">@FileRules.Size(record.Size)</td>
+                            <td class="cell-actions">
+                                <form method="post" @formname="@($"remove-{id}")" @onsubmit="() => RemoveAsync(record.Id)" data-enhance class="inline-form">
+                                    <AntiforgeryToken />
+                                    <button type="submit" class="small danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (_records.Count == PageSize)
+        {
+            <p><a href="@($"admin/bridge/{App}/{Name}?before={_records[^1].Seq}")">Older</a></p>
+        }
+    }
+
+    @if (_removals.Count > 0)
+    {
+        <h2>Removed records</h2>
+        <div class="table-scroll">
+            <table class="stack">
+                <thead><tr><th>Removed</th><th>Record</th><th>By</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var removal in _removals)
+                    {
+                        var id = BridgeRules.FormatId(removal.Id);
+                        <tr>
+                            <td data-label="Removed">@Clock.Format(removal.RemovedAt)</td>
+                            <td data-label="Record"><code title="@id">@id[..16]…</code></td>
+                            <td data-label="By">@(removal.RemovedByName ?? "someone")</td>
+                            <td class="cell-actions">
+                                <form method="post" @formname="@($"allow-{id}")" @onsubmit="() => AllowAsync(removal.Id)" data-enhance class="inline-form">
+                                    <AntiforgeryToken />
+                                    <button type="submit" class="small secondary">Allow again</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <section class="danger-zone">
+        <h2>Whole channel</h2>
+        <p>Emptying deletes every record but keeps the channel, and apps do not send the old records again. Deleting is possible once the channel is off; opening it again later starts over.</p>
+        <div class="actions">
+            <form method="post" @formname="toggle" @onsubmit="ToggleAsync" data-enhance class="inline-form">
+                <AntiforgeryToken />
+                <button type="submit" class="secondary">@(_channel.Enabled ? "Turn off" : "Turn on")</button>
+            </form>
+            <form method="post" @formname="empty" @onsubmit="EmptyAsync" data-enhance class="inline-form">
+                <AntiforgeryToken />
+                <button type="submit" class="danger">Empty</button>
+            </form>
+            @if (!_channel.Enabled)
+            {
+                <form method="post" @formname="delete" @onsubmit="DeleteAsync" data-enhance class="inline-form">
+                    <AntiforgeryToken />
+                    <button type="submit" class="danger">Delete channel</button>
+                </form>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private const int PageSize = 50;
+    private BridgeChannel? _channel;
+    private IReadOnlyList<BridgeRecordSummary> _records = [];
+    private IReadOnlyList<BridgeRemoval> _removals = [];
+    private string? _message;
+    private bool _error;
+
+    [Parameter]
+    public string App { get; set; } = "";
+
+    [Parameter]
+    public string Name { get; set; } = "";
+
+    [SupplyParameterFromQuery]
+    public long? Before { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "edit-channel")]
+    private ChannelForm Input { get; set; } = default!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+        Input ??= _channel is null ? new ChannelForm() : ChannelForm.From(_channel);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_channel is null)
+        {
+            return;
+        }
+
+        if (!Input.TryRead(_channel.App, _channel.Name, out var edit, out var problem))
+        {
+            (_message, _error) = (problem, true);
+            return;
+        }
+
+        await FinishAsync(await Bridge.UpdateAsync(_channel.Id, edit, Audit("bridge-channel-changed", "Changed the limits of"), HttpContext.RequestAborted), "Saved.");
+    }
+
+    private async Task RemoveAsync(byte[] id) =>
+        await FinishAsync(
+            await Bridge.RemoveAsync(_channel!.Id, id, HttpContext.User.ToActor()!.PersonId, Audit("bridge-record-removed", $"Removed {BridgeRules.FormatId(id)} from"), HttpContext.RequestAborted),
+            "Removed.");
+
+    private async Task AllowAsync(byte[] id) =>
+        await FinishAsync(await Bridge.AllowAsync(_channel!.Id, id, Audit("bridge-record-allowed", $"Allowed {BridgeRules.FormatId(id)} again in"), HttpContext.RequestAborted), "Apps may send it again.");
+
+    private async Task ToggleAsync()
+    {
+        var enable = !_channel!.Enabled;
+        await FinishAsync(
+            await Bridge.SetEnabledAsync(_channel.Id, enable, Audit(enable ? "bridge-channel-on" : "bridge-channel-off", enable ? "Turned on" : "Turned off"), HttpContext.RequestAborted),
+            enable ? "The channel is on." : "The channel is off.");
+    }
+
+    private async Task EmptyAsync() =>
+        await FinishAsync(await Bridge.EmptyAsync(_channel!.Id, Audit("bridge-channel-emptied", "Emptied"), HttpContext.RequestAborted), "The channel is empty.");
+
+    private async Task DeleteAsync() =>
+        await FinishAsync(await Bridge.DeleteAsync(_channel!.Id, Audit("bridge-channel-deleted", "Deleted"), HttpContext.RequestAborted), "The channel is deleted.");
+
+    private AuditEntry Audit(string action, string what) =>
+        Audits.For(HttpContext.User.ToActor()!, action, "bridge", $"{App}/{Name}", $"{what} {App}/{Name}");
+
+    private async Task FinishAsync(bool done, string message)
+    {
+        (_message, _error) = done ? (message, false) : ("Nothing changed. Someone else may have been faster.", true);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _channel = await Bridge.FindAsync(App, Name, HttpContext.RequestAborted);
+        _records = _channel is null ? [] : await Bridge.RecentAsync(_channel.Id, Before, PageSize, HttpContext.RequestAborted);
+        _removals = _channel is null ? [] : await Bridge.RemovalsAsync(_channel.Id, 200, HttpContext.RequestAborted);
+    }
+}

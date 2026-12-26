@@ -1,0 +1,631 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Opaque record bridge",
+    "version": "1",
+    "summary": "A public relay for immutable, opaque records.",
+    "description": "Read client.md next to this file for the sync steps, discovery and the rules a client must follow. Limits and channels differ per server: read them from GET /bridge/v1.",
+    "license": {
+      "name": "AGPL-3.0-or-later",
+      "identifier": "AGPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "The server that serves this file"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/bridge/v1": {
+      "get": {
+        "operationId": "describeBridge",
+        "summary": "Protocol, limits and open channels",
+        "responses": {
+          "200": {
+            "description": "The server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bridge"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/bridge/v1/{app}/{channel}": {
+      "parameters": [
+        {
+          "name": "app",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          }
+        },
+        {
+          "name": "channel",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "describeChannel",
+        "summary": "One channel",
+        "responses": {
+          "200": {
+            "description": "The channel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Channel"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/bridge/v1/{app}/{channel}/records": {
+      "parameters": [
+        {
+          "name": "app",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          }
+        },
+        {
+          "name": "channel",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "pullRecords",
+        "summary": "Records after a cursor, oldest first",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position in a channel. Store it and send it back unchanged."
+            },
+            "description": "The cursor of the last page stored. Leave it out to start from the oldest record."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            },
+            "description": "Most records wanted. Capped by maxPullRecords."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page, possibly empty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "pushRecords",
+        "summary": "Add records",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Push"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per record, by position",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/bridge/v1/{app}/{channel}/records/{id}": {
+      "parameters": [
+        {
+          "name": "app",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          }
+        },
+        {
+          "name": "channel",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the record's bytes, lowercase hex"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getRecord",
+        "summary": "One record as raw bytes",
+        "responses": {
+          "200": {
+            "description": "The bytes",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "head": {
+        "operationId": "hasRecord",
+        "summary": "Whether the server has a record",
+        "responses": {
+          "200": {
+            "description": "It does"
+          },
+          "400": {
+            "description": "Not a record id"
+          },
+          "404": {
+            "description": "It does not"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "description": "A client bug; do not retry the same request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such channel (unknown_channel), record (unknown_record) or address (not_found)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "Send fewer or smaller records at a time",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Wait for Retry-After seconds. The body may be plain text.",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          },
+          "text/plain": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Wait for Retry-After seconds",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Bridge": {
+        "type": "object",
+        "required": [
+          "protocol",
+          "version",
+          "server",
+          "source",
+          "guide",
+          "openApi",
+          "limits",
+          "channels"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "opaque-record-bridge"
+          },
+          "version": {
+            "const": 1
+          },
+          "server": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "guide": {
+            "type": "string"
+          },
+          "openApi": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Channel"
+            }
+          }
+        }
+      },
+      "Limits": {
+        "type": "object",
+        "required": [
+          "maxRequestBytes",
+          "maxPushRecords",
+          "maxPullRecords",
+          "defaultPullRecords",
+          "maxPullBytes",
+          "uploadBytesPerClient",
+          "uploadBytesPerClientPerHour"
+        ],
+        "properties": {
+          "maxRequestBytes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "maxPushRecords": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "maxPullRecords": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "defaultPullRecords": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "maxPullBytes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "uploadBytesPerClient": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "uploadBytesPerClientPerHour": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "Channel": {
+        "type": "object",
+        "required": [
+          "app",
+          "channel",
+          "description",
+          "epoch",
+          "cursor",
+          "records",
+          "usedBytes",
+          "capacityBytes",
+          "maxRecordBytes"
+        ],
+        "properties": {
+          "app": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          },
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "epoch": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque position in a channel. Store it and send it back unchanged."
+          },
+          "records": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "usedBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Size of all records plus 256 bytes each"
+          },
+          "capacityBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "maxRecordBytes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "required": [
+          "epoch",
+          "reset",
+          "records",
+          "cursor",
+          "more"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "The given cursor could not be used; this page starts from the oldest record"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            }
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque position in a channel. Store it and send it back unchanged."
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "required": [
+          "id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the record's bytes, lowercase hex"
+          },
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "The record's bytes, standard base64 with padding"
+          }
+        }
+      },
+      "Push": {
+        "type": "object",
+        "required": [
+          "records"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "contentEncoding": "base64",
+              "description": "The record's bytes, standard base64 with padding"
+            }
+          }
+        }
+      },
+      "PushResult": {
+        "type": "object",
+        "required": [
+          "epoch",
+          "results"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "SHA-256 of the record's bytes, lowercase hex"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "stored",
+                    "known",
+                    "removed",
+                    "too_large",
+                    "empty"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "unknown_channel",
+              "unknown_record",
+              "not_found",
+              "request_too_large",
+              "too_many_records",
+              "upload_budget",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
